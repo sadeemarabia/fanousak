@@ -158,6 +158,9 @@ export function renderHtml(meta) {
     html .toast, html .toast.show{background:var(--lamp);color:#231708;border-color:var(--lamp)}
     .chiplabel{font-size:12px;font-weight:800;color:var(--lamp-ink);text-align:start;margin:10px 2px 2px}
     #inviteBtn{position:sticky;bottom:12px;z-index:30;width:100%;display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--lamp);background:var(--surface);color:var(--ink);font-weight:800}
+    .soon{transform:scale(1.08);box-shadow:0 0 24px var(--lamp)!important;transition:transform .4s}
+    .boom{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:28px;font-weight:900;color:#231708;background:var(--lamp);animation:bm .5s ease-out}
+    @keyframes bm{from{transform:scale(.2);opacity:0}}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -242,7 +245,7 @@ export function renderHtml(meta) {
         <div class="dock">
           <p id="goalText"></p>
           <button type="button" class="big" id="shareBtn">انشر رابط بلكونتك</button>
-          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">محل رمضان</button></div>
+          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">محل رمضان</button><button type="button" id="saharyBtn">المسحراتي</button></div>
         </div>
         <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
@@ -581,7 +584,7 @@ export function renderHtml(meta) {
             <div class="flex flex-wrap gap-1.5" id="mShape">
               <button type="button" data-v="فانوس صاج ملوّن" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">صاج ملوّن</button>
               <button type="button" data-v="فانوس خشب أرابيسك" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">خشب أرابيسك</button>
-              <button type="button" data-v="فانوس هلال" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">هلال</button>
+              <button type="button" data-v="فانوس هلال" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">هلال</button><button type="button" data-v="فانوس صاج قديم بشمعة" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">صاج قديم بشمعة</button>
             </div>
             <div class="font-bold text-amber-300">لون الإضاءة:</div>
             <div class="flex flex-wrap gap-1.5" id="mGlow">
@@ -604,7 +607,7 @@ export function renderHtml(meta) {
             <div class="font-bold text-amber-300">طبق حلو:</div>
             <div class="flex flex-wrap gap-1.5" id="mDish">
               <button type="button" data-v="كنافة" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">كنافة</button>
-              <button type="button" data-v="قطايف" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">قطايف</button>
+              <button type="button" data-v="قطايف" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">قطايف</button><button type="button" data-v="محشي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">محشي</button><button type="button" data-v="بط" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">بط</button><button type="button" data-v="رقاق باللحمة" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">رقاق باللحمة</button><button type="button" data-v="بسبوسة" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">بسبوسة</button><button type="button" data-v="بقلاوة" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">بقلاوة</button>
               <button type="button" data-v="خشاف وبلح سيوي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">خشاف وبلح</button>
             </div>
           </div>
@@ -622,6 +625,14 @@ export function renderHtml(meta) {
       document.getElementById('mIftarBox').classList.toggle('hidden', !iftar);
       const live = () => makeStage(host, 'preview', [draft]);
       live();
+      const msg = document.getElementById('gMsg');
+      const ready = document.createElement('div'); ready.className = 'chips';
+      ['رمضان كريم، وأنا جاي وإيدي فاضية بس قلبي مليان', 'سيبولي ورك الفرخة، أنا جاي', 'كل سنة وإنت طيب، وابعد عني قبل المغرب', 'اللهم إني صايم، متكلمنيش غير بعد الكنافة', 'رمضان في مصر حاجة تانية، وإنت كمان', 'ينعاد عليك بالخير واليمن والبركات', 'الفطار عندك النهارده، ومفيش اعتذار', 'تقبل الله منا ومنكم، ومتنساش تعزمني'].forEach(t => {
+        const c = document.createElement('button'); c.type = 'button'; c.textContent = t;
+        c.onclick = () => { msg.value = t; msg.dispatchEvent(new Event('input')); };
+        ready.append(c);
+      });
+      msg.before(ready);
       const title = document.getElementById('modalTitle');
       if (title) title.textContent = iftar ? 'حط حاجة على السفرة' : 'علّقلي فانوس';
       const bind = (id, key, cb) => {
@@ -904,7 +915,11 @@ export function renderHtml(meta) {
       const dishOf = (name, x, y, z, tag) => {
         tag(add(C(.5, .36, .07, 32), mat('#f4eee2'), x, y, z));
         tag(add(new THREE.TorusGeometry(.47, .018, 8, 40), mat('#4f7f8c'), x, y + .04, z)).rotation.x = Math.PI / 2;
-        if (name === 'قطايف') [-.2, .04, .24].forEach((d, k) => { const q = tag(add(new THREE.SphereGeometry(.18, 20, 12, 0, Math.PI), mat('#c4853f'), x + d, y + .1, z + (k - 1) * .06)); q.scale.set(1, 1, .55); q.rotation.x = -1.2; });
+        if (name === 'محشي') for (let k = 0; k < 7; k++) tag(add(C(.05, .05, .3, 8), mat('#5f7a46'), x - .27 + k * .09, y + .09, z)).rotation.x = Math.PI / 2;
+        else if (name === 'بط') tag(add(new THREE.SphereGeometry(.24, 16, 12), mat('#a9632a'), x, y + .2, z)).scale.set(1.3, .75, 1);
+        else if (name === 'رقاق باللحمة') for (let k = 0; k < 3; k++) tag(add(B(.5, .04, .36), mat(k % 2 ? '#d9a75c' : '#e8c27a'), x, y + .07 + k * .045, z)).rotation.y = k * .2;
+        else if (name === 'بسبوسة' || name === 'بقلاوة') for (let k = 0; k < 4; k++) tag(add(B(.19, .1, .19), mat(name === 'بسبوسة' ? '#d8932f' : '#b9772a'), x + (k % 2 - .5) * .23, y + .1, z + (k > 1 ? .12 : -.12))).rotation.y = .78;
+        else if (name === 'قطايف') [-.2, .04, .24].forEach((d, k) => { const q = tag(add(new THREE.SphereGeometry(.18, 20, 12, 0, Math.PI), mat('#c4853f'), x + d, y + .1, z + (k - 1) * .06)); q.scale.set(1, 1, .55); q.rotation.x = -1.2; });
         else if (name === 'خشاف وبلح سيوي') { tag(add(C(.3, .2, .16, 24), mat('#8a4a2a'), x, y + .1, z)); for (let k = 0; k < 9; k++) tag(add(new THREE.SphereGeometry(.075, 10, 10), mat(k % 3 ? '#5a2c1c' : '#d9933f'), x + Math.cos(k * 2.4) * .17 * (k % 2 + .5) / 1.5, y + .21, z + Math.sin(k * 2.4) * .17)).scale.y = .7; }
         else {
           tag(add(C(.34, .34, .15, 32), mat('#c98a35'), x, y + .11, z));
@@ -930,6 +945,7 @@ export function renderHtml(meta) {
         part(new THREE.SphereGeometry(.25 * s, sides, 8, 0, Math.PI * 2, 0, Math.PI / 2), wood ? mat('#7a5232') : brass, .32);
         part(C(.02 * s, .07 * s, .14 * s, 8), brass, .62); part(new THREE.TorusGeometry(.08 * s, .016 * s, 8, 20), brass, .76);
         part(C(.14 * s, .2 * s, .12 * s, sides), brass, -.39);
+        if (name.includes('بشمعة')) { part(C(.05 * s, .05 * s, .2 * s, 8), mat('#fff8ea', '#8a8270'), -.1); part(new THREE.ConeGeometry(.05 * s, .13 * s, 8), mat('#ffb347', '#ff8a1f'), .08); }
         if (moon) part(new THREE.TorusGeometry(.09 * s, .025 * s, 8, 20, 4.4), mat('#fff1c9', '#e8c27a'), .96);
       };
       v.close = scene === 'preview';
@@ -944,6 +960,10 @@ export function renderHtml(meta) {
         for (let i = 0; i < 9; i++) { const x = -6 + i * 1.5, t = 1.6 + (i * 7 % 5) * .45; add(B(1.3, t, .1), mat('#2b2f4a'), x, t / 2, -2.12); for (let k = 0; k < 3; k++) add(B(.18, .24, .05), mat('#f3d9a0', k % 2 ? '#e8c27a' : '#6b5a3a'), x - .3 + k * .3, t - .45, -2.04); }
         for (let i = 0; i < 27; i++) { const x = -5.2 + i * .4, col = ['#d9605a', '#e8c27a', '#6fb3a0', '#8496c4'][i % 4]; add(new THREE.SphereGeometry(.07, 8, 8), mat(col, col), x, 1.9 + x * x * .025, -1.7); }
         [-3.6, 3.6].forEach(x => add(B(1.3, 2.3, .05), pattern('#8e3f3a', 2, 3), x, 5.3, -1.5));
+        add(C(.75, .75, .08, 28), mat('#8a5a3c'), 0, .75, 3.5); add(C(.08, .12, .75, 10), mat('#5b3418'), 0, .36, 3.5);
+        add(B(.7, .06, .5), mat('#d9b47a'), -.12, .83, 3.5); for (let i = 0; i < 6; i++) add(B(.05, .02, .44), mat(i % 2 ? '#7d3f3a' : '#3f6f78'), -.37 + i * .1, .87, 3.5);
+        add(C(.09, .07, .22, 14), mat('#a8502a'), .48, .9, 3.45);
+        for (let i = 0; i < 3; i++) add(B(.09, .03, .18), mat('#f4eee2'), .3 + i * .12, .81, 3.95).rotation.y = i * .5;
         [-3.2, -2.5, 2.5, 3.2].forEach((x, i) => { add(C(.26, .18, .4, 14), mat('#b5785a'), x, .2, 2); for (let k = 0; k < 7; k++) add(new THREE.SphereGeometry(.17, 8, 8), mat(k % 2 ? '#5f8a68' : '#7ba37c'), x + Math.cos(k * 2.4) * .18, .55 + (k % 3) * .15 + (i % 2) * .1, 2 + Math.sin(k * 2.4) * .15); });
         for (let i = 0; i < 9; i++) { const x = -3.6 + i * .9, col = ['#c8776a', '#7fa79b', '#d9b47a'][i % 3]; add(C(.09, .07, .2, 6), mat(col, col), x, 5.45, -.6); add(new THREE.ConeGeometry(.11, .11, 6), mat('#b9975b'), x, 5.6, -.6); }
       } else if (scene === 'iftar') {
@@ -1065,6 +1085,7 @@ export function renderHtml(meta) {
       let sure = false;
       on('shDel', async () => { if (!sure) { sure = true; document.getElementById('shDel').textContent = 'اضغط تاني للتأكيد، مفيش رجوع'; return; } try { await api('/api/balconies/' + state.slug, { method: 'DELETE' }); leave(); } catch (e) { showToast('معرفناش نحذف'); } });
     });
+    on('saharyBtn', sahary);
     on('shopBtn', () => { if (state.balcony && state.balcony.isOwner) document.getElementById('customBar').scrollIntoView({ behavior: 'smooth' }); else showToast('المحل لصاحب البلكونة بس'); });
 
 
@@ -1099,9 +1120,9 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '2.8';
+    const NEWS = '2.9';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
     iconize();
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -1117,7 +1138,7 @@ export function renderHtml(meta) {
         if (title.dataset.s !== s) { title.dataset.s = s; title.innerHTML = s === 'iftar' ? 'ابدأ عزومتك وقول لصحابك<br /><span class="text-amber-400">ميدخلوش بإيديهم فاضيه</span>' : balconyTitle; }
         document.getElementById('createBalconyBtn').textContent = s === 'iftar' ? 'ابدأ بالعزومة' : 'ابدأ بالبلكونة';
       };
-      demo.before(prefs[0].parentElement);
+      demo.after(prefs[0].parentElement);
       prefs[0].parentElement.style.margin = '10px 0';
       const title = document.querySelector('#landingSection h1'), balconyTitle = title.innerHTML;
       prefs.forEach(x => x.onclick = () => pick(x.dataset.pref));
@@ -1147,10 +1168,33 @@ export function renderHtml(meta) {
             } catch (e) {}
           });
         };
-        prefs[0].parentElement.before(b);
+        demo.before(b);
       }
-      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); prefs[0].parentElement.before(b); }
+      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); demo.before(b); }
     }
+
+    // put the vocal call with drum file link here
+    const SAHARY_URL = '';
+    function sahary() {
+      openSheet('<h3>المسحراتي</h3><p id="shCall"></p><button type="button" class="big" id="shCallSend">ابعتها واتساب</button>');
+      const name = document.getElementById('balconyOwnerTitle').textContent;
+      const call = 'اصحى يا ' + name + ' ووحّد الدايم، رمضان كريم';
+      document.getElementById('shCall').textContent = call;
+      if (SAHARY_URL) new Audio(SAHARY_URL).play().catch(() => {});
+      on('shCallSend', () => window.open('https://wa.me/?text=' + encodeURIComponent(call + ' ' + pageUrl())));
+    }
+    function boom() {
+      const f = document.createElement('div'); f.className = 'boom'; f.textContent = 'مدفع الإفطار... اضرب! رمضان كريم';
+      document.body.append(f); setTimeout(() => f.remove(), 4500);
+    }
+    let left = null;
+    setInterval(() => {
+      if (!state.balcony || !state.unlockAtMs) return;
+      const ms = state.unlockAtMs - Date.now() - (state.serverOffsetMs || 0) * 1;
+      document.getElementById('cdStatus').parentElement.classList.toggle('soon', ms > 0 && ms < 600000);
+      if (left > 0 && ms <= 0) boom();
+      left = ms;
+    }, 1000);
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {

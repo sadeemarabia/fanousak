@@ -116,7 +116,7 @@ function cleanChoice(val, allowed, fallback = "") {
 }
 
 const ALLOWED_MODES = ["both", "lantern", "iftar"];
-const ALLOWED_SHAPES = ["فانوس صاج ملوّن", "فانوس خشب أرابيسك", "فانوس هلال"];
+const ALLOWED_SHAPES = ["فانوس صاج ملوّن", "فانوس خشب أرابيسك", "فانوس هلال", "فانوس صاج قديم بشمعة"];
 const ALLOWED_GLOWS = ["ذهبي دافئ", "أخضر زمردي", "أزرق نيلي", "أحمر خيامية"];
 const ALLOWED_DRINKS = [
   "عصير كوكتيل مصري",
@@ -126,7 +126,7 @@ const ALLOWED_DRINKS = [
   "كركديه",
   "عرقسوس",
 ];
-const ALLOWED_DISHES = ["كنافة", "قطايف", "خشاف وبلح سيوي"];
+const ALLOWED_DISHES = ["كنافة", "قطايف", "خشاف وبلح سيوي", "محشي", "بط", "رقاق باللحمة", "بسبوسة", "بقلاوة"];
 
 export default {
   async fetch(request, env) {
