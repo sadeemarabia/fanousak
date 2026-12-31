@@ -157,6 +157,7 @@ export function renderHtml(meta) {
     .seg button[aria-pressed="true"]{background:var(--lamp);color:#231708}.mine{border-color:var(--lamp);margin-bottom:8px}
     html .toast, html .toast.show{background:var(--lamp);color:#231708;border-color:var(--lamp)}
     .chiplabel{font-size:12px;font-weight:800;color:var(--lamp-ink);text-align:start;margin:10px 2px 2px}
+    #inviteBtn{position:sticky;bottom:12px;z-index:30;width:100%;display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--lamp);background:var(--surface);color:var(--ink);font-weight:800}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -620,6 +621,8 @@ export function renderHtml(meta) {
       document.getElementById('mIftarBox').classList.toggle('hidden', !iftar);
       const live = () => makeStage(host, 'preview', [draft]);
       live();
+      const title = document.getElementById('modalTitle');
+      if (title) title.textContent = iftar ? 'حط حاجة على السفرة' : 'علّقلي فانوس';
       const bind = (id, key, cb) => {
         const el = document.getElementById(id);
         el.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -973,7 +976,22 @@ export function renderHtml(meta) {
       });
     }
     SOUNDS.forEach((x, n) => document.getElementById('dSound').add(new Option(x.name + (x.url || n === 3 ? '' : ' (قريباً)'), n)));
+    function roles() {
+      if (!state.balcony) return;
+      const owner = !!state.balcony.isOwner, iftar = state.balcony.scenePref === 'iftar';
+      const gift = document.getElementById('openGiftModalBtn');
+      document.querySelector('.dock').style.display = owner ? '' : 'none';
+      gift.style.display = owner ? 'none' : '';
+      gift.className = 'big';
+      gift.textContent = iftar ? 'حط حاجة على السفرة' : 'علّقلي فانوس';
+      document.getElementById('myStage').after(gift);
+      document.getElementById('balconyOwnerTitle').previousElementSibling.textContent = 'فانوسك · ' + (iftar ? 'سفرة الإفطار' : 'بلكونة الفوانيس');
+      let invite = document.getElementById('inviteBtn');
+      if (!invite) { invite = document.createElement('a'); invite.id = 'inviteBtn'; invite.href = '/'; invite.textContent = 'اعمل مكانك إنت كمان'; document.getElementById('balconySection').append(invite); }
+      invite.style.display = owner ? 'none' : '';
+    }
     function decorate(gifts) {
+      roles();
       const d = ((state.balcony && state.balcony.design) || '0,0,0').split(',').map(Number);
       const box = document.getElementById('myStage');
       makeStage(box, state.balcony ? state.balcony.scenePref : 'balcony', gifts); paint(box, d[0], d[1]);
@@ -1048,7 +1066,7 @@ export function renderHtml(meta) {
       shop: 'M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M10 20v-6h4v6', help: 'M9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', menu: 'M4 6h16M4 12h16M4 18h16', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2',
       sound: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6', key: 'M8 11a4 4 0 100 8 4 4 0 000-8M11 12l8-8M16 7l3 3', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', save: 'M12 3v12M7 10l5 5 5-5M5 21h14', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
       cup: 'M7 5h10l-2 15H9zM8 10h8M14 5l2-3', chat: 'M4 5h16v11H9l-5 4z', close: 'M6 6l12 12M18 6L6 18', moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', spark: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z' };
-    const WORDS = [['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
+    const WORDS = [['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['عزومة','cup'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
     const EMOJI = ['☀️','🌙','🔊','🔇','🏮','✨','🥤','🔒','🎁','🎉','⏳','🎆','🌴','🍯','🍮','🥟','🍹','☪','✓','×','📤','📥','🔑','💬','🗑️','🚩','📋','⚙️','❓','📸','🤲','🔗','💾','🔈','🔉','️'];
     const icon = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATHS[n] + '"/></svg>';
     const LABELS = { themeToggleBtn: 'المظهر', audioToggleBtn: 'الصوت' };
@@ -1084,15 +1102,13 @@ export function renderHtml(meta) {
       const demo = document.getElementById('demoStage');
       const names = ['منى', 'أحمد', 'سارة', 'عمر', 'ليلى', 'يوسف'];
       const sample = names.map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج'][k % 3], drink: ['سوبيا', 'كركديه', 'قمر الدين'][k % 3], dish: ['كنافة', 'قطايف', 'خشاف وبلح سيوي'][k % 3] }));
-      const seg = document.createElement('div'); seg.className = 'seg';
-      seg.innerHTML = '<button type="button" data-s="balcony">بلكونة الفوانيس</button><button type="button" data-s="iftar">سفرة الإفطار</button>';
-      demo.before(seg);
+      const prefs = [...document.querySelectorAll('.pref-btn')];
       const pick = s => {
         state.scenePref = s; makeStage(demo, s, sample); dress(demo, 0);
-        seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
-        document.getElementById('createBalconyBtn').textContent = s === 'iftar' ? 'ابدأ بالسفرة' : 'ابدأ بالبلكونة';
+        prefs.forEach(x => x.classList.toggle('active', x.dataset.pref === s));
+        document.getElementById('createBalconyBtn').textContent = s === 'iftar' ? 'ابدأ بالعزومة' : 'ابدأ بالبلكونة';
       };
-      seg.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.s));
+      prefs.forEach(x => x.onclick = () => pick(x.dataset.pref));
       pick('balcony');
       let mine = [];
       try { mine = Object.keys(localStorage).filter(k => k.startsWith('fanousak_owner_') && localStorage.getItem(k)).map(k => k.slice(15)); } catch {}
@@ -1119,9 +1135,9 @@ export function renderHtml(meta) {
             } catch (e) {}
           });
         };
-        seg.before(b);
+        demo.before(b);
       }
-      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); seg.before(b); }
+      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); demo.before(b); }
     }
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
