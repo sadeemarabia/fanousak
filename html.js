@@ -92,6 +92,20 @@ export function renderHtml(meta) {
     #previewBar{position:fixed;bottom:12px;right:12px;left:12px;z-index:55;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
     #previewBar[hidden]{display:none}
     #previewBar button{background:var(--surface);color:var(--ink);border:1px solid var(--lamp);border-radius:99px;padding:8px 14px;font-weight:700;font-size:12px}
+    .stage{position:relative;height:300px;perspective:700px;overflow:hidden;border-radius:24px;touch-action:pan-y;--wall:#1d2a52;--lamp3:#f2b44c}
+    .room{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s}
+    .wall{position:absolute;inset:-20px;background:radial-gradient(circle at 50% 20%,var(--lamp3),transparent 45%),var(--wall);transform:translateZ(-80px) scale(1.15)}
+    .floor{position:absolute;left:-20%;right:-20%;bottom:-70px;height:170px;background:repeating-linear-gradient(90deg,#8a4b32 0 38px,#7a3f2a 38px 40px);transform:rotateX(68deg)}
+    .rope{position:absolute;top:28px;left:0;right:0;border-top:2px solid #d9c7a0}
+    .items{position:absolute;left:8px;right:8px;top:30px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;transform:translateZ(20px)}
+    .lan{width:44px;background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
+    .lan i{display:block;height:52px;margin:14px 6px 4px;border-radius:40% 40% 45% 45%;border-top:8px solid #b8860b;background:linear-gradient(90deg,#b8463a,var(--lamp3) 50%,#b8463a);box-shadow:0 0 22px var(--lamp3)}
+    .rail{position:absolute;bottom:0;left:0;right:0;height:80px;border-top:10px solid #c9a46a;background:repeating-linear-gradient(90deg,transparent 0 22px,#c9a46a 22px 30px);transform:translateZ(45px)}
+    .iftar .rope,.iftar .rail{display:none}
+    .iftar .items{top:auto;bottom:40px;align-items:flex-end}
+    .iftar .lan i{font-style:normal;font-size:34px;background:#f3ead8;border:0;border-radius:50%;box-shadow:0 8px 10px rgba(0,0,0,.4);height:52px;margin:0 0 4px;line-height:52px}
+    .custom{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .custom select,.custom button{padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:12px}
   </style>
 </head>
 <body class="antialiased">
@@ -125,6 +139,7 @@ export function renderHtml(meta) {
   <main class="max-w-5xl mx-auto px-4 py-6 pb-20 space-y-6">
     <!-- LANDING (when no slug) -->
     <section id="landingSection" class="hidden space-y-6">
+      <div id="demoStage"></div>
       <div class="rounded-3xl p-6 sm:p-10 scene-balcony border border-amber-400/30 shadow-2xl text-center space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
           🌙 رمضان كريم · متوافق مع الضوابط الشرعية (بدون موسيقى)
@@ -170,6 +185,13 @@ export function renderHtml(meta) {
     <!-- BALCONY PAGE (/h/:slug) -->
     <section id="balconySection" class="hidden space-y-6">
       <div id="balconyHero" class="rounded-3xl p-5 sm:p-8 scene-balcony border border-amber-400/30 shadow-2xl space-y-5">
+        <div id="myStage"></div>
+        <div id="customBar" class="custom hidden">
+          <select id="dWall" aria-label="لون الحيطة"><option value="0">حيطة كحلي</option><option value="1">طوبي</option><option value="2">أخضر</option><option value="3">بنفسجي</option></select>
+          <select id="dLamp" aria-label="لون النور"><option value="0">نور دهبي</option><option value="1">أحمر</option><option value="2">تركواز</option><option value="3">أبيض</option></select>
+          <select id="dSound" aria-label="الصوت"></select>
+          <button id="dSave" type="button">حفظ الديكور</button>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex bg-slate-950/70 border border-amber-400/30 rounded-full p-1 gap-1">
             <button id="sceneBalconyBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">🏮 البلكونة</button>
@@ -344,6 +366,7 @@ export function renderHtml(meta) {
       const hero = document.getElementById('balconyHero');
       hero.classList.remove('scene-balcony', 'scene-iftar');
       hero.classList.add(scene === 'iftar' ? 'scene-iftar' : 'scene-balcony');
+      if (state.balcony && state.lastGifts) { state.balcony.scenePref = scene; decorate(state.lastGifts); }
       document.getElementById('sceneBalconyBtn').className = scene === 'balcony'
         ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
         : 'px-3 py-1 rounded-full text-xs font-bold text-amber-100 hover:bg-slate-800 cursor-pointer';
@@ -371,6 +394,8 @@ export function renderHtml(meta) {
 
     function renderGifts(gifts) {
       document.getElementById('giftsCount').textContent = gifts.length;
+      state.lastGifts = gifts;
+      decorate(gifts);
       const grid = document.getElementById('giftsGrid');
       document.getElementById('emptyGiftsBox').classList.toggle('hidden', gifts.length > 0);
       grid.innerHTML = gifts.map(g => {
@@ -704,6 +729,52 @@ export function renderHtml(meta) {
     function flipTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true); }
     themeBtn.onclick = flipTheme;
     setTheme(document.documentElement.getAttribute('data-theme'), false);
+
+    // 3D stage and owner decoration
+    const WALLS = ['#1d2a52', '#6b2f2a', '#14463f', '#3a2459'];
+    const LAMPS = ['#f2b44c', '#ff6b5e', '#4fd6c4', '#fff1cf'];
+    // Put licensed, vocal-only MP3 links in url. The first one is the default.
+    const SOUNDS = [{ name: 'ابتهال', url: '' }, { name: 'نشيد رجالي', url: '' }, { name: 'تلاوة هادئة', url: '' }, { name: 'بدون صوت', url: '' }];
+    const DISH = ['🍹', '🥤', '🍮', '🥟', '🌴', '🍯'];
+    function makeStage(box, scene, gifts) {
+      box.innerHTML = '<div class="stage ' + (scene === 'iftar' ? 'iftar' : '') + '"><div class="room"><div class="wall"></div><div class="floor"></div><div class="rope"></div><div class="items"></div><div class="rail"></div></div></div>';
+      const items = box.querySelector('.items'), room = box.querySelector('.room');
+      gifts.slice(0, 12).forEach((g, n) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lan';
+        const icon = document.createElement('i'); if (scene === 'iftar') icon.textContent = DISH[n % DISH.length];
+        b.append(icon, document.createTextNode(g.senderName));
+        b.onclick = () => showToast(g.locked || !g.message ? 'رسالة ' + g.senderName + ' مقفولة لحد المدفع 🔒' : g.senderName + ': ' + g.message);
+        items.append(b);
+      });
+      box.firstChild.onpointermove = e => { const r = box.getBoundingClientRect(); room.style.transform = 'rotateY(' + ((e.clientX - r.left) / r.width - .5) * 12 + 'deg)'; };
+    }
+    function paint(box, w, l) { const s = box.firstChild; if (s) { s.style.setProperty('--wall', WALLS[w]); s.style.setProperty('--lamp3', LAMPS[l]); } }
+    const audioEl = document.getElementById('bgAudio');
+    function setSound(n) {
+      const url = SOUNDS[n] ? SOUNDS[n].url : '';
+      if (!url) { audioEl.pause(); audioEl.removeAttribute('src'); return; }
+      if (audioEl.getAttribute('src') !== url) audioEl.src = url;
+      audioEl.play().then(() => { state.audioOn = true; document.getElementById('audioIcon').textContent = '🔊'; }).catch(() => {
+        // browsers block autoplay: start on the first touch
+        document.addEventListener('pointerdown', () => setSound(n), { once: true });
+      });
+    }
+    SOUNDS.forEach((x, n) => document.getElementById('dSound').add(new Option(x.name + (x.url || n === 3 ? '' : ' (قريباً)'), n)));
+    function decorate(gifts) {
+      const d = ((state.balcony && state.balcony.design) || '0,0,0').split(',').map(Number);
+      const box = document.getElementById('myStage');
+      makeStage(box, state.balcony ? state.balcony.scenePref : 'balcony', gifts); paint(box, d[0], d[1]);
+      ['dWall', 'dLamp', 'dSound'].forEach((id, k) => document.getElementById(id).value = d[k]);
+      document.getElementById('customBar').classList.toggle('hidden', !(state.balcony && state.balcony.isOwner));
+      setSound(d[2]);
+    }
+    const picked = () => ['dWall', 'dLamp', 'dSound'].map(id => document.getElementById(id).value);
+    ['dWall', 'dLamp', 'dSound'].forEach(id => document.getElementById(id).onchange = () => { const v = picked(); paint(document.getElementById('myStage'), v[0], v[1]); setSound(v[2]); });
+    document.getElementById('dSave').onclick = async () => {
+      try { const v = picked().join(','); await api('/api/balconies/' + state.slug + '/settings', { method: 'PATCH', body: JSON.stringify({ design: v, scenePref: state.balcony.scenePref }) }); state.balcony.design = v; showToast('اتحفظ الديكور'); }
+      catch (e) { showToast('معرفناش نحفظ، جرّب تاني'); }
+    };
+    if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map(n => ({ senderName: n, locked: true }))); setSound(0); }
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {

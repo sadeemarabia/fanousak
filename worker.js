@@ -266,6 +266,7 @@ export default {
             slug: balcony.slug,
             ownerName: balcony.owner_name,
             scenePref: balcony.scene_pref,
+            design: balcony.design,
             hasPassword: !!balcony.password_hash,
             isOwner,
             giftsCount: gifts.length,
@@ -353,6 +354,9 @@ export default {
             ? String(body.ownerName).trim().slice(0, 32)
             : balcony.owner_name;
           const scenePref = cleanChoice(body?.scenePref, ["balcony", "iftar"], balcony.scene_pref);
+          if (/^[0-3],[0-3],[0-3]$/.test(String(body?.design))) {
+            await env.DB.prepare("UPDATE balconies SET design = ? WHERE id = ?").bind(String(body.design), balcony.id).run();
+          }
           await env.DB
             .prepare("UPDATE balconies SET owner_name = ?, scene_pref = ?, updated_at = ? WHERE id = ?")
             .bind(ownerName || balcony.owner_name, scenePref, Date.now(), balcony.id)
