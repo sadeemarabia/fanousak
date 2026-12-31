@@ -171,7 +171,7 @@ export function renderHtml(meta) {
         <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl text-amber-300"><svg class="ic" style="margin:0" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M12 2v2M8 7h8l1.5 9h-11zM9 19h6M10 16l1-9M14 16l-1-9"/></svg></span>
         <div>
           <div class="text-lg font-black text-amber-300 leading-none">فانوسك</div>
-          <div class="text-[11px] text-slate-300 font-semibold mt-0.5">علّقلي فانوس · رمضان مصري</div>
+          <div class="text-[11px] text-slate-300 font-semibold mt-0.5">رمضان في مصر حاجه تانيه</div>
         </div>
       </a>
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -599,6 +599,7 @@ export function renderHtml(meta) {
               <button type="button" data-v="قمر الدين" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">قمر الدين</button>
               <button type="button" data-v="تمر هندي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">تمر هندي</button>
               <button type="button" data-v="كركديه" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">كركديه</button>
+          <button type="button" data-v="عرقسوس" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">عرقسوس</button>
             </div>
             <div class="font-bold text-amber-300">طبق حلو:</div>
             <div class="flex flex-wrap gap-1.5" id="mDish">
@@ -898,7 +899,7 @@ export function renderHtml(meta) {
         add(B(8.2, .18, .3), mat('#d8b27a'), 0, 1.2, 2.6);
         add(C(.02, .02, 8, 6), mat('#d9c7a0'), 0, 4.5, .4).rotation.z = Math.PI / 2;
       }
-      const DRINKS = { 'سوبيا': '#efe9da', 'قمر الدين': '#e09a4f', 'تمر هندي': '#7a4a32', 'كركديه': '#9c3b4a', 'عصير كوكتيل مصري': '#dc8a6a' };
+      const DRINKS = { 'سوبيا': '#efe9da', 'قمر الدين': '#e09a4f', 'تمر هندي': '#7a4a32', 'كركديه': '#9c3b4a', 'عرقسوس': '#4a2f22', 'عصير كوكتيل مصري': '#dc8a6a' };
       const GLOWS = { 'ذهبي دافئ': '#e8c27a', 'أخضر زمردي': '#86b8a4', 'أزرق نيلي': '#8496c4', 'أحمر خيامية': '#cf8175' };
       const dishOf = (name, x, y, z, tag) => {
         tag(add(C(.5, .36, .07, 32), mat('#f4eee2'), x, y, z));
@@ -941,6 +942,8 @@ export function renderHtml(meta) {
       if (!table) {
         // street: far buildings with lit windows, potted plants, a second string of small lanterns
         for (let i = 0; i < 9; i++) { const x = -6 + i * 1.5, t = 1.6 + (i * 7 % 5) * .45; add(B(1.3, t, .1), mat('#2b2f4a'), x, t / 2, -2.12); for (let k = 0; k < 3; k++) add(B(.18, .24, .05), mat('#f3d9a0', k % 2 ? '#e8c27a' : '#6b5a3a'), x - .3 + k * .3, t - .45, -2.04); }
+        for (let i = 0; i < 27; i++) { const x = -5.2 + i * .4, col = ['#d9605a', '#e8c27a', '#6fb3a0', '#8496c4'][i % 4]; add(new THREE.SphereGeometry(.07, 8, 8), mat(col, col), x, 1.9 + x * x * .025, -1.7); }
+        [-3.6, 3.6].forEach(x => add(B(1.3, 2.3, .05), pattern('#8e3f3a', 2, 3), x, 5.3, -1.5));
         [-3.2, -2.5, 2.5, 3.2].forEach((x, i) => { add(C(.26, .18, .4, 14), mat('#b5785a'), x, .2, 2); for (let k = 0; k < 7; k++) add(new THREE.SphereGeometry(.17, 8, 8), mat(k % 2 ? '#5f8a68' : '#7ba37c'), x + Math.cos(k * 2.4) * .18, .55 + (k % 3) * .15 + (i % 2) * .1, 2 + Math.sin(k * 2.4) * .15); });
         for (let i = 0; i < 9; i++) { const x = -3.6 + i * .9, col = ['#c8776a', '#7fa79b', '#d9b47a'][i % 3]; add(C(.09, .07, .2, 6), mat(col, col), x, 5.45, -.6); add(new THREE.ConeGeometry(.11, .11, 6), mat('#b9975b'), x, 5.6, -.6); }
       } else if (scene === 'iftar') {
@@ -950,6 +953,11 @@ export function renderHtml(meta) {
         add(C(.02, .02, 2, 6), mat('#b9975b'), 0, 6, .6); add(new THREE.TorusGeometry(.9, .05, 8, 40), mat('#b9975b'), 0, 4.9, .6).rotation.x = Math.PI / 2;
         for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, x = Math.cos(an) * .9, z = .6 + Math.sin(an) * .9; add(new THREE.SphereGeometry(.13, 10, 10), v.lamp, x, 4.7, z); add(new THREE.ConeGeometry(.15, .18, 8), mat('#b9975b'), x, 4.9, z); }
         [-.55, .55].forEach(x => { add(C(.16, .26, .6, 20), mat('#b9975b'), x, 1.42, .9); add(C(.09, .13, .25, 16), mat('#b9975b'), x, 1.83, .9); add(new THREE.TorusGeometry(.17, .03, 8, 20), mat('#b9975b'), x + .25, 1.5, .9); });
+        const plate = (x, z) => { add(C(.55, .42, .07, 32), mat('#f4eee2'), x, 1.14, z); };
+        plate(-1.55, 1.35); for (let k = 0; k < 9; k++) add(C(.055, .055, .34, 10), mat('#5f7a46'), -1.8 + (k % 5) * .12 + (k > 4 ? .06 : 0), 1.23 + (k > 4 ? .09 : 0), 1.35).rotation.x = Math.PI / 2;
+        plate(1.55, 1.35); add(new THREE.SphereGeometry(.28, 20, 14), mat('#b8712f'), 1.55, 1.36, 1.35).scale.set(1.3, .75, 1); [-.28, .28].forEach(d => add(new THREE.SphereGeometry(.1, 10, 10), mat('#a05f26'), 1.55 + d, 1.3, 1.6));
+        add(C(.42, .26, .24, 28), mat('#4f7f8c'), -1.5, 1.23, -.1); add(C(.37, .37, .02, 28), mat('#4d6b2f'), -1.5, 1.35, -.1);
+        add(C(.46, .46, .1, 28), mat('#8a5a3c'), 1.5, 1.16, -.1); for (let k = 0; k < 3; k++) add(B(.55, .03, .4), mat(k % 2 ? '#d9a75c' : '#e8c27a'), 1.5, 1.23 + k * .035, -.1).rotation.y = k * .15;
         [-.9, 0, .9].forEach(x => { add(C(.28, .18, .14, 20), mat('#f4eee2'), x, 1.19, 1.7); for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(.07, 8, 8), mat('#6e3b24'), x + Math.cos(k * 1.3) * .12, 1.3, 1.7 + Math.sin(k * 1.3) * .12); });
       }
       gifts.slice(0, 12).forEach((g, n) => {
@@ -1091,9 +1099,9 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '2.5';
+    const NEWS = '2.8';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
     iconize();
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -1106,8 +1114,12 @@ export function renderHtml(meta) {
       const pick = s => {
         state.scenePref = s; makeStage(demo, s, sample); dress(demo, 0);
         prefs.forEach(x => x.classList.toggle('active', x.dataset.pref === s));
+        if (title.dataset.s !== s) { title.dataset.s = s; title.innerHTML = s === 'iftar' ? 'ابدأ عزومتك وقول لصحابك<br /><span class="text-amber-400">ميدخلوش بإيديهم فاضيه</span>' : balconyTitle; }
         document.getElementById('createBalconyBtn').textContent = s === 'iftar' ? 'ابدأ بالعزومة' : 'ابدأ بالبلكونة';
       };
+      demo.before(prefs[0].parentElement);
+      prefs[0].parentElement.style.margin = '10px 0';
+      const title = document.querySelector('#landingSection h1'), balconyTitle = title.innerHTML;
       prefs.forEach(x => x.onclick = () => pick(x.dataset.pref));
       pick('balcony');
       let mine = [];
@@ -1135,9 +1147,9 @@ export function renderHtml(meta) {
             } catch (e) {}
           });
         };
-        demo.before(b);
+        prefs[0].parentElement.before(b);
       }
-      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); demo.before(b); }
+      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); prefs[0].parentElement.before(b); }
     }
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
