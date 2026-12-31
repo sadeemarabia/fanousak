@@ -198,7 +198,7 @@ export function renderHtml(meta) {
           افتح بلكونتك وخلي صحابك<br /><span class="text-amber-400">يعلّقولك فوانيس</span> ✨
         </h1>
         <p class="text-sm sm:text-base text-slate-200 max-w-xl mx-auto leading-relaxed">
-          اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك ويحطوا مشروبات على سفرتك زي <strong>عصير الكوكتيل المصري</strong> والكنافة والقطايف، وكل الدعوات هتفضل <strong>مقفولة من السيرفر</strong> لحد مدفع مغرب أول يوم رمضان.
+          اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك او يحطوا مشروبات واطباق على سفرة فطارك، وكل الدعوات هتفضل مقفولة لحد مدفع مغرب أول يوم رمضان.
         </p>
 
         <div class="max-w-md mx-auto pt-2 space-y-3">
@@ -769,7 +769,7 @@ export function renderHtml(meta) {
       openModal('إزاي فانوسك شغال؟', \`
         <div class="text-xs space-y-2 leading-relaxed">
           <p><strong>١. افتح بلكونتك:</strong> باسمك فقط من غير إيميل أو تسجيل معقّد.</p>
-          <p><strong>٢. علّقلي فانوس:</strong> صحابك يختاروا فانوس للبلكونة ومشروب زي <strong>عصير الكوكتيل المصري</strong> وطبق على سفرة الفطار، ويكتبوا دعوة.</p>
+          <p><strong>٢. علّقلي فانوس:</strong> صحابك يختاروا فانوس للبلكونة او مشروب وطبق مصري اصيل تفطر بيهم على سفرة الفطار، ويكتبوا رسالة او دعوة.</p>
           <p><strong>٣. لحظة المدفع:</strong> السيرفر بيخفي الرسائل تلقائياً لحد مغرب أول يوم رمضان بتوقيت القاهرة.</p>
         </div>\`);
     };
@@ -1013,6 +1013,7 @@ export function renderHtml(meta) {
 
     // bottom sheets: share, settings, how
     const sheet = document.getElementById('sheet');
+    document.body.append(sheet); // it must not sit inside a hidden section
     function openSheet(html) { sheet.innerHTML = html + '<button type="button" class="row" id="shClose">إغلاق</button>'; sheet.showModal(); document.getElementById('shClose').onclick = () => sheet.close(); }
     const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
     const pageUrl = () => location.origin + '/h/' + state.slug;
@@ -1068,9 +1069,9 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '2.3';
+    const NEWS = '2.5';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>فوانيس نحاس بزجاج ملوّن.</p><p>أكل ومشروبات بتفاصيل أوضح.</p><p>سجادة وخيامية، وقائمة أبسط.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
     iconize();
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -1091,7 +1092,22 @@ export function renderHtml(meta) {
       pick('balcony');
       let mine = [];
       try { mine = Object.keys(localStorage).filter(k => k.startsWith('fanousak_owner_') && localStorage.getItem(k)).map(k => k.slice(15)); } catch {}
-      mine.slice(0, 3).forEach((slug, i) => { const a = document.createElement('a'); a.className = 'mine'; a.href = '/h/' + encodeURIComponent(slug); a.textContent = 'ادخل مكاني' + (mine.length > 1 ? ' ' + (i + 1) : ''); seg.before(a); });
+      if (mine.length) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'ادخل مكاني';
+        b.onclick = () => {
+          if (mine.length === 1) { location.href = '/h/' + encodeURIComponent(mine[0]); return; }
+          openSheet('<h3>أماكنك</h3><div id="myPlaces"></div>');
+          mine.forEach(async slug => {
+            try {
+              const d = await api('/api/balconies/' + slug);
+              const a = document.createElement('a'); a.className = 'mine'; a.href = '/h/' + encodeURIComponent(slug);
+              a.textContent = (d.scenePref === 'iftar' ? 'سفرة ' : 'بلكونة ') + d.ownerName;
+              document.getElementById('myPlaces').append(a);
+            } catch (e) {}
+          });
+        };
+        seg.before(b);
+      }
       if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); seg.before(b); }
     }
 
