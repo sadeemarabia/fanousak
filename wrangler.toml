@@ -1,0 +1,19 @@
+name = "fanousak"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+SITE_NAME = "فانوسك"
+TAGLINE = "علّقلي فانوس"
+SITE_URL = "https://fanousak.rmdan.workers.dev"
+# موعد مغرب أول يوم رمضان بتوقيت القاهرة (+02:00) — عدّله بعد إعلان الرؤية الشرعية من دار الإفتاء
+UNLOCK_AT_ISO = "2027-02-08T17:38:00+02:00"
+# اجعلها "1" فقط لو أردت تجربة فتح الرسائل قبل الموعد أثناء الاختبار
+DEMO_UNLOCK = "0"
+
+# اربط قاعدة بيانات D1 التي أنشأتها في Cloudflare Dashboard
+# استبدل database_name و database_id بالقيم الخاصة بقاعدة بياناتك
+[[d1_databases]]
+binding = "DB"
+database_name = "fanousak-db"
+database_id = "7431bd52-2999-4bc0-9b85-72c64e6c2ecf"

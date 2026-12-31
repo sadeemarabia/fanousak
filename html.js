@@ -1,0 +1,670 @@
+export function renderHtml(meta) {
+  const safeTitle = meta.title || "فانوسك — علّقلي فانوس";
+  const safeDesc = meta.description || "";
+  const safeUrl = meta.url || "https://fanousak.rmdan.workers.dev";
+  const initialSlug = meta.slug || "";
+
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <meta name="description" content="${safeDesc}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${safeTitle}" />
+  <meta property="og:description" content="${safeDesc}" />
+  <meta property="og:url" content="${safeUrl}" />
+  <meta name="theme-color" content="#0b1120" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: radial-gradient(circle at top center, #172554 0%, #0b1120 55%, #070b14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .khayamiya-bar {
+      background: repeating-linear-gradient(135deg, #b45309, #b45309 12px, #1e3a8a 12px, #1e3a8a 24px, #991b1b 24px, #991b1b 36px, #d97706 36px, #d97706 48px);
+      height: 6px;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      backdrop-filter: blur(10px);
+    }
+    .scene-balcony {
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 45%, #451a03 100%);
+    }
+    .scene-iftar {
+      background: linear-gradient(180deg, #7c2d12 0%, #9a3412 35%, #1e293b 100%);
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    .lantern-sway { transform-origin: top center; animation: sway 4.2s ease-in-out infinite; }
+    .lantern-sway:nth-child(2n) { animation-duration: 3.5s; animation-delay: 0.3s; }
+    .opt-pill.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fbbf24;
+      font-weight: 800;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="khayamiya-bar w-full"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5 text-right">
+        <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏮</span>
+        <div>
+          <div class="text-lg font-black text-amber-300 leading-none">فانوسك</div>
+          <div class="text-[11px] text-slate-300 font-semibold mt-0.5">علّقلي فانوس · رمضان مصري</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="audioToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 cursor-pointer" title="صوتيات شرعية بدون موسيقى">
+          <span id="audioIcon">🔇</span> <span class="hidden sm:inline">الصوت</span>
+        </button>
+        <button id="openLoginBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-amber-400/30 text-amber-200 cursor-pointer">
+          دخول لبلكونتي
+        </button>
+        <button id="openHelpBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 cursor-pointer">
+          إزاي؟
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-20 space-y-6">
+    <!-- LANDING (when no slug) -->
+    <section id="landingSection" class="hidden space-y-6">
+      <div class="rounded-3xl p-6 sm:p-10 scene-balcony border border-amber-400/30 shadow-2xl text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+          🌙 رمضان كريم · متوافق مع الضوابط الشرعية (بدون موسيقى)
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+          افتح بلكونتك وخلي صحابك<br /><span class="text-amber-400">يعلّقولك فوانيس</span> ✨
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200 max-w-xl mx-auto leading-relaxed">
+          اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك ويحطوا مشروبات على سفرتك زي <strong>عصير الكوكتيل المصري</strong> والكنافة والقطايف، وكل الدعوات هتفضل <strong>مقفولة من السيرفر</strong> لحد مدفع مغرب أول يوم رمضان.
+        </p>
+
+        <div class="max-w-md mx-auto pt-2 space-y-3">
+          <input id="newOwnerName" type="text" maxlength="32" placeholder="اكتب اسمك اللي هيظهر لأصحابك..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/80 border border-amber-400/40 focus:border-amber-400 focus:outline-none text-sm text-white text-center font-bold" />
+          <div class="flex justify-center gap-2 text-xs">
+            <button type="button" data-pref="balcony" class="pref-btn opt-pill active px-3.5 py-2 rounded-xl border border-slate-600 bg-slate-900 cursor-pointer">🏮 بلكونة وفوانيس</button>
+            <button type="button" data-pref="iftar" class="pref-btn opt-pill px-3.5 py-2 rounded-xl border border-slate-600 bg-slate-900 cursor-pointer">🥤 سفرة الفطار</button>
+          </div>
+          <button id="createBalconyBtn" type="button" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base shadow-lg cursor-pointer">
+            افتح بلكونتي دلوقتي 🏮
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass rounded-2xl p-5">
+          <div class="text-2xl mb-2">1️⃣</div>
+          <div class="font-extrabold text-white text-sm mb-1">افتح وانشر الرابط</div>
+          <p class="text-xs text-slate-300 leading-relaxed">باسمك فقط، وبتاخد صورة ستوري جاهزة ورابط سحري لحفظ بلكونتك على واتساب.</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="text-2xl mb-2">2️⃣</div>
+          <div class="font-extrabold text-white text-sm mb-1">علّقلي فانوس + سفرة</div>
+          <p class="text-xs text-slate-300 leading-relaxed">الزائر يختار الفانوس والإضاءة والمشروب (كوكتيل/سوبيا/قمر الدين) ويكتب دعوته.</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="text-2xl mb-2">3️⃣</div>
+          <div class="font-extrabold text-white text-sm mb-1">المفاجأة وقت المدفع</div>
+          <p class="text-xs text-slate-300 leading-relaxed">الدعوات لا تُعرض أبداً قبل مغرب أول يوم رمضان بتوقيت القاهرة (تحقق من السيرفر).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BALCONY PAGE (/h/:slug) -->
+    <section id="balconySection" class="hidden space-y-6">
+      <div id="balconyHero" class="rounded-3xl p-5 sm:p-8 scene-balcony border border-amber-400/30 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex bg-slate-950/70 border border-amber-400/30 rounded-full p-1 gap-1">
+            <button id="sceneBalconyBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">🏮 البلكونة</button>
+            <button id="sceneIftarBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-amber-100 hover:bg-slate-800 cursor-pointer">🥤 سفرة الفطار</button>
+          </div>
+          <span id="ownerBadge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">✓ أنت صاحب البلكونة</span>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <p class="text-amber-300 text-xs font-bold mb-1">فانوسك · علّقلي فانوس في بلكونة</p>
+            <h1 id="balconyOwnerTitle" class="text-2xl sm:text-4xl font-black text-white">...</h1>
+            <p class="text-slate-200 text-xs sm:text-sm mt-1">الدعوات بتتفتح تلقائي مع مدفع مغرب أول يوم رمضان بتوقيت القاهرة.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="openGiftModalBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+              + علّقلي فانوس / حط على السفرة
+            </button>
+            <button id="openShareModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-400/30 text-amber-200 font-bold text-sm cursor-pointer">
+              مشاركة الرابط
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div id="cdStatus" class="text-xs font-bold text-amber-300 mb-2">⏳ متبقي على فتح الفوانيس مع مدفع أول يوم رمضان:</div>
+          <div class="flex items-center gap-2 text-center" dir="ltr">
+            <div class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 min-w-[54px]"><div id="cdDays" class="text-lg font-black leading-none">--</div><div class="text-[10px] text-slate-400">يوم</div></div>
+            <span class="text-amber-400 font-bold">:</span>
+            <div class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 min-w-[54px]"><div id="cdHours" class="text-lg font-black leading-none">--</div><div class="text-[10px] text-slate-400">ساعة</div></div>
+            <span class="text-amber-400 font-bold">:</span>
+            <div class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 min-w-[54px]"><div id="cdMins" class="text-lg font-black leading-none">--</div><div class="text-[10px] text-slate-400">دقيقة</div></div>
+            <span class="text-amber-400 font-bold">:</span>
+            <div class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 min-w-[54px]"><div id="cdSecs" class="text-lg font-black text-amber-300 leading-none">--</div><div class="text-[10px] text-slate-400">ثانية</div></div>
+          </div>
+        </div>
+
+        <div id="ownerToolsBar" class="hidden flex flex-wrap gap-2">
+          <button id="openOwnerSettingsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer">
+            🔐 إعدادات وحفظ البلكونة
+          </button>
+          <a href="/" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-200">
+            + بلكونة جديدة
+          </a>
+        </div>
+      </div>
+
+      <!-- Gifts Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-extrabold text-white">الهدايا والدعوات (<span id="giftsCount">0</span>)</h2>
+          <button id="refreshBtn" type="button" class="text-xs text-amber-300 font-bold hover:underline cursor-pointer">تحديث</button>
+        </div>
+        <div id="giftsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="emptyGiftsBox" class="hidden glass rounded-2xl p-8 text-center space-y-2">
+          <div class="text-3xl">🏮</div>
+          <div class="font-bold text-white text-sm">لسه محدش علّق فانوس هنا</div>
+          <p class="text-xs text-slate-300">كن أول واحد يعلّق فانوس أو يشارك الرابط مع أصحابه!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-[11px] text-slate-400">
+    فانوسك · مشروع رمضاني مصري متوافق مع الضوابط الشرعية (أصوات رجالية وابتهالات وتلاوة بدون معازف)
+  </footer>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 border-amber-400/40 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modalTitle" class="text-lg font-black text-amber-300"></h3>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">×</button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-200 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Optional Sharia-compliant audio element (set src to your men-only nasheed/ibtihal/cannon MP3) -->
+  <audio id="bgAudio" loop preload="none"></audio>
+
+  <div id="toast" class="toast px-5 py-2.5 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl"></div>
+
+  <script>
+    const INITIAL_SLUG = ${JSON.stringify(initialSlug)};
+    const params = new URLSearchParams(location.search);
+    const recoverToken = params.get('recover') || '';
+    const state = {
+      slug: INITIAL_SLUG,
+      balcony: null,
+      ownerToken: '',
+      serverOffsetMs: 0,
+      unlockAtMs: 0,
+      isUnlocked: false,
+      scenePref: 'balcony',
+      audioOn: false,
+    };
+
+    function getTokenKey(slug) { return 'fanousak_owner_' + slug; }
+
+    function loadOwnerToken(slug) {
+      if (!slug) return '';
+      const hashMatch = location.hash.match(/owner=([A-Za-z0-9]+)/);
+      if (hashMatch) {
+        try { localStorage.setItem(getTokenKey(slug), hashMatch[1]); } catch {}
+        history.replaceState(null, '', location.pathname + location.search);
+        return hashMatch[1];
+      }
+      try { return localStorage.getItem(getTokenKey(slug)) || ''; } catch { return ''; }
+    }
+
+    function saveOwnerToken(slug, tok) {
+      try { localStorage.setItem(getTokenKey(slug), tok); } catch {}
+      state.ownerToken = tok;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function copyText(text, msg = 'تم النسخ!') {
+      const fb = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        showToast(msg);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(fb);
+      } else fb();
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+    document.getElementById('closeModalBtn').onclick = closeModal;
+    document.getElementById('modalOverlay').onclick = (e) => { if (e.target.id === 'modalOverlay') closeModal(); };
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (state.ownerToken) headers['Authorization'] = 'Bearer ' + state.ownerToken;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'حصل خطأ في الاتصال');
+      return data;
+    }
+
+    function applyScene(scene) {
+      const hero = document.getElementById('balconyHero');
+      hero.classList.remove('scene-balcony', 'scene-iftar');
+      hero.classList.add(scene === 'iftar' ? 'scene-iftar' : 'scene-balcony');
+      document.getElementById('sceneBalconyBtn').className = scene === 'balcony'
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-3 py-1 rounded-full text-xs font-bold text-amber-100 hover:bg-slate-800 cursor-pointer';
+      document.getElementById('sceneIftarBtn').className = scene === 'iftar'
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-3 py-1 rounded-full text-xs font-bold text-amber-100 hover:bg-slate-800 cursor-pointer';
+    }
+
+    function updateCountdown() {
+      if (!state.unlockAtMs) return;
+      const serverNow = Date.now() + state.serverOffsetMs;
+      const diff = Math.max(0, state.unlockAtMs - serverNow);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+      if (diff === 0 && !state.isUnlocked) {
+        loadBalcony();
+      }
+    }
+
+    function renderGifts(gifts) {
+      document.getElementById('giftsCount').textContent = gifts.length;
+      const grid = document.getElementById('giftsGrid');
+      document.getElementById('emptyGiftsBox').classList.toggle('hidden', gifts.length > 0);
+      grid.innerHTML = gifts.map(g => {
+        const icon = g.mode === 'iftar' ? '🥤' : '🏮';
+        const tags = [g.lanternShape, g.drink, g.dish].filter(Boolean).join(' · ');
+        return \`
+          <div class="lantern-sway glass rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-xl">\${icon}</div>
+                <div>
+                  <div class="text-sm font-extrabold text-white">\${esc(g.senderName)}</div>
+                  <div class="text-[11px] text-amber-200/90">\${esc(tags)}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold \${g.locked ? 'bg-slate-800 text-slate-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                \${g.locked ? 'مقفولة 🔒' : 'مفتوحة ✨'}
+              </span>
+            </div>
+            <div class="bg-slate-950/60 rounded-xl p-3 text-xs leading-relaxed \${g.locked ? 'text-slate-400 select-none' : 'text-slate-100'}">
+              \${g.locked ? '••••••• الدعوة مخفية لحد مدفع أول يوم رمضان •••••••' : esc(g.message)}
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <button type="button" data-report="\${g.id}" class="text-amber-300 hover:underline font-semibold cursor-pointer">بلاغ</button>
+              \${state.balcony.isOwner ? \`<button type="button" data-del="\${g.id}" class="text-rose-300 hover:underline font-bold cursor-pointer">حذف</button>\` : ''}
+            </div>
+          </div>\`;
+      }).join('');
+
+      grid.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        try {
+          await api('/api/balconies/' + state.slug + '/gifts/' + b.dataset.del, { method: 'DELETE' });
+          showToast('تم حذف الرسالة');
+          loadBalcony();
+        } catch (e) { showToast(e.message); }
+      });
+      grid.querySelectorAll('[data-report]').forEach(b => b.onclick = async () => {
+        try {
+          await api('/api/balconies/' + state.slug + '/gifts/' + b.dataset.report + '/report', { method: 'POST' });
+          showToast('تم إرسال البلاغ، شكراً لحرصك');
+        } catch (e) { showToast(e.message); }
+      });
+    }
+
+    async function loadBalcony() {
+      try {
+        const data = await api('/api/balconies/' + state.slug);
+        state.balcony = data;
+        state.serverOffsetMs = data.serverNow - Date.now();
+        state.unlockAtMs = data.unlockAtMs;
+        state.isUnlocked = data.isUnlocked;
+
+        document.getElementById('landingSection').classList.add('hidden');
+        document.getElementById('balconySection').classList.remove('hidden');
+        document.getElementById('balconyOwnerTitle').textContent = data.ownerName;
+        document.getElementById('ownerBadge').classList.toggle('hidden', !data.isOwner);
+        document.getElementById('ownerToolsBar').classList.toggle('hidden', !data.isOwner);
+        document.getElementById('cdStatus').textContent = data.isUnlocked
+          ? '🎆 ضرب المدفع! رمضان كريم — اتفتحت كل الدعوات'
+          : '⏳ متبقي على فتح الفوانيس مع مدفع أول يوم رمضان:';
+
+        applyScene(data.scenePref || 'balcony');
+        renderGifts(data.gifts || []);
+        updateCountdown();
+
+        if (recoverToken) openFriendRecoverModal();
+      } catch (e) {
+        document.getElementById('landingSection').classList.remove('hidden');
+        document.getElementById('balconySection').classList.add('hidden');
+        showToast(e.message);
+      }
+    }
+
+    // Landing creation
+    document.querySelectorAll('.pref-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.pref-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.scenePref = btn.dataset.pref;
+      };
+    });
+
+    document.getElementById('createBalconyBtn').onclick = async () => {
+      const ownerName = document.getElementById('newOwnerName').value.trim();
+      if (ownerName.length < 2) return showToast('اكتب اسمك الأول');
+      try {
+        const res = await api('/api/balconies', {
+          method: 'POST',
+          body: JSON.stringify({ ownerName, scenePref: state.scenePref }),
+        });
+        saveOwnerToken(res.slug, res.ownerToken);
+        const waText = encodeURIComponent(\`رابط بلكونتي السري في فانوسك (لنفسي فقط لا أشاركه):\n\${res.magicUrl}\nالرمز الاحتياطي: \${res.backupCode}\`);
+        openModal('مبروك! بلكونتك جاهزة 🏮', \`
+          <p class="text-xs text-slate-300">احتفظ بالرمز الاحتياطي أو ابعته لنفسك على واتساب عشان تقدر تدخل من أي موبايل:</p>
+          <div class="bg-slate-900 border border-amber-400/40 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-slate-400">الرمز الاحتياطي (يظهر مرة واحدة)</div>
+            <div class="text-lg font-black text-amber-300 font-mono mt-1">\${res.backupCode}</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="https://wa.me/?text=\${waText}" target="_blank" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs text-center">احفظ الرابط السري في واتسابي</a>
+            <button id="goToNewBalconyBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs cursor-pointer">ادخل بلكونتي دلوقتي ←</button>
+          </div>\`);
+        document.getElementById('goToNewBalconyBtn').onclick = () => { location.href = '/h/' + res.slug; };
+      } catch (e) { showToast(e.message); }
+    };
+
+    // Gift modal
+    document.getElementById('openGiftModalBtn').onclick = () => {
+      const draft = { mode: 'both', lanternShape: 'فانوس صاج ملوّن', lanternGlow: 'ذهبي دافئ', drink: 'عصير كوكتيل مصري', dish: 'كنافة' };
+      openModal('علّقلي فانوس / حط على السفرة', \`
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="font-bold text-amber-300 mb-1.5">اختار نوع الهدية:</div>
+            <div class="flex flex-wrap gap-1.5" id="mMode">
+              <button type="button" data-v="both" class="opt-pill active px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">الاتنين مع بعض</button>
+              <button type="button" data-v="lantern" class="opt-pill px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">🏮 فانوس بس</button>
+              <button type="button" data-v="iftar" class="opt-pill px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">🥤 سفرة الفطار بس</button>
+            </div>
+          </div>
+          <div id="mLanternBox" class="space-y-2">
+            <div class="font-bold text-amber-300">شكل الفانوس:</div>
+            <div class="flex flex-wrap gap-1.5" id="mShape">
+              <button type="button" data-v="فانوس صاج ملوّن" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">صاج ملوّن</button>
+              <button type="button" data-v="فانوس خشب أرابيسك" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">خشب أرابيسك</button>
+              <button type="button" data-v="فانوس هلال" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">هلال</button>
+            </div>
+            <div class="font-bold text-amber-300">لون الإضاءة:</div>
+            <div class="flex flex-wrap gap-1.5" id="mGlow">
+              <button type="button" data-v="ذهبي دافئ" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">ذهبي دافئ</button>
+              <button type="button" data-v="أخضر زمردي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">أخضر زمردي</button>
+              <button type="button" data-v="أزرق نيلي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">أزرق نيلي</button>
+              <button type="button" data-v="أحمر خيامية" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">أحمر خيامية</button>
+            </div>
+          </div>
+          <div id="mIftarBox" class="space-y-2">
+            <div class="font-bold text-amber-300">مشروب على السفرة:</div>
+            <div class="flex flex-wrap gap-1.5" id="mDrink">
+              <button type="button" data-v="عصير كوكتيل مصري" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">🥤 كوكتيل مصري</button>
+              <button type="button" data-v="سوبيا" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">سوبيا</button>
+              <button type="button" data-v="قمر الدين" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">قمر الدين</button>
+              <button type="button" data-v="تمر هندي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">تمر هندي</button>
+              <button type="button" data-v="كركديه" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">كركديه</button>
+            </div>
+            <div class="font-bold text-amber-300">طبق حلو:</div>
+            <div class="flex flex-wrap gap-1.5" id="mDish">
+              <button type="button" data-v="كنافة" class="opt-pill active px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">كنافة</button>
+              <button type="button" data-v="قطايف" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">قطايف</button>
+              <button type="button" data-v="خشاف وبلح سيوي" class="opt-pill px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer">خشاف وبلح</button>
+            </div>
+          </div>
+          <input id="gSender" type="text" maxlength="32" placeholder="اسمك" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" />
+          <textarea id="gMsg" rows="3" maxlength="400" placeholder="اكتب دعوتك أو تهنئتك الرمضانية..." class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white"></textarea>
+          <button id="gSendBtn" type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">✨ علّق الهدية دلوقتي</button>
+        </div>\`);
+
+      const bind = (id, key, cb) => {
+        const el = document.getElementById(id);
+        el.querySelectorAll('button').forEach(b => b.onclick = () => {
+          el.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          draft[key] = b.dataset.v;
+          if (cb) cb();
+        });
+      };
+      bind('mMode', 'mode', () => {
+        document.getElementById('mLanternBox').classList.toggle('hidden', draft.mode === 'iftar');
+        document.getElementById('mIftarBox').classList.toggle('hidden', draft.mode === 'lantern');
+      });
+      bind('mShape', 'lanternShape');
+      bind('mGlow', 'lanternGlow');
+      bind('mDrink', 'drink');
+      bind('mDish', 'dish');
+
+      document.getElementById('gSendBtn').onclick = async () => {
+        const senderName = document.getElementById('gSender').value.trim();
+        const message = document.getElementById('gMsg').value.trim();
+        try {
+          await api('/api/balconies/' + state.slug + '/gifts', {
+            method: 'POST',
+            body: JSON.stringify({ ...draft, senderName, message }),
+          });
+          closeModal();
+          showToast('تم تعليق فانوسك بنجاح ✨');
+          if (typeof confetti === 'function') confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+          loadBalcony();
+        } catch (e) { showToast(e.message); }
+      };
+    };
+
+    // Share modal + Canvas Story PNG
+    document.getElementById('openShareModalBtn').onclick = () => {
+      const shareUrl = location.origin + '/h/' + state.slug;
+      openModal('انشر رابط بلكونتك', \`
+        <p class="text-xs text-slate-300">انسخ الرابط أو حمل صورة الستوري وحطها على إنستجرام وواتساب وفيسبوك:</p>
+        <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-amber-300 truncate" dir="ltr">\${shareUrl}</span>
+          <button id="mCopyUrl" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer">نسخ</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="mDownloadStory" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer">حفظ صورة الستوري (PNG)</button>
+          <a href="https://wa.me/?text=\${encodeURIComponent('علّقلي فانوس في بلكونتي وسيبلي دعوة حلوة تتفتح مع مدفع أول يوم رمضان ✨\\n' + shareUrl)}" target="_blank" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs text-center">مشاركة واتساب</a>
+        </div>\`);
+      document.getElementById('mCopyUrl').onclick = () => copyText(shareUrl, 'تم نسخ الرابط!');
+      document.getElementById('mDownloadStory').onclick = () => downloadStory(state.balcony.ownerName, shareUrl);
+    };
+
+    function downloadStory(name, shareUrl) {
+      const c = document.createElement('canvas'); c.width = 720; c.height = 1280;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 1280);
+      g.addColorStop(0, '#172554'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#451a03');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
+      ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, 664, 1224);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 36px Cairo, Arial'; ctx.fillText('فانوسك · رمضان كريم', 360, 220);
+      ctx.font = '120px serif'; ctx.fillText('🏮', 360, 440);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 68px Cairo, Arial'; ctx.fillText('علّقلي فانوس', 360, 620);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 42px Cairo, Arial'; ctx.fillText('في بلكونة ' + name, 360, 700);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '30px Cairo, Arial';
+      ctx.fillText('وسيبلي عصير كوكتيل ودعوة حلوة', 360, 810);
+      ctx.fillText('تتفتح مع مدفع أول يوم رمضان', 360, 860);
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(150, 950, 420, 84);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px Cairo, Arial'; ctx.fillText('اضغط وعلّق فانوسك', 360, 1004);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '22px monospace'; ctx.fillText(shareUrl.replace(/^https?:\\/\\//,''), 360, 1140);
+      const a = document.createElement('a'); a.download = 'fanousak-story.png'; a.href = c.toDataURL('image/png'); a.click();
+      showToast('تم حفظ صورة الستوري!');
+    }
+
+    // Owner Settings Modal
+    document.getElementById('openOwnerSettingsBtn').onclick = () => {
+      openModal('إعدادات وحفظ البلكونة', \`
+        <div class="space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <label class="font-bold text-amber-300">حط كلمة سر (عشان تدخل من أي موبايل):</label>
+            <input id="pwNew" type="password" placeholder="6 خانات على الأقل" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-white" />
+            <button id="pwSaveBtn" type="button" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-bold cursor-pointer">حفظ كلمة السر</button>
+          </div>
+          <div class="hidden border-t border-slate-700 pt-3 space-y-2">
+            <div class="font-bold text-emerald-300">الاسترجاع عن طريق صديقين:</div>
+            <button id="startRecBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer">إنشاء رابط تأكيد للأصحاب</button>
+            <div id="recResult" class="text-[11px] text-slate-300"></div>
+          </div>
+        </div>\`);
+      document.getElementById('pwSaveBtn').onclick = async () => {
+        try {
+          await api('/api/balconies/' + state.slug + '/password', { method: 'POST', body: JSON.stringify({ password: document.getElementById('pwNew').value }) });
+          showToast('تم حفظ كلمة السر بنجاح ✓');
+        } catch (e) { showToast(e.message); }
+      };
+      document.getElementById('startRecBtn').onclick = async () => {
+        try {
+          const r = await api('/api/balconies/' + state.slug + '/recovery/start', { method: 'POST' });
+          document.getElementById('recResult').innerHTML = \`ابعت الرابط ده لصديقين: <br><span class="font-mono text-amber-300 break-all">\${r.confirmUrl}</span>\`;
+        } catch (e) { showToast(e.message); }
+      };
+    };
+
+    // Login Modal
+    document.getElementById('openLoginBtn').onclick = () => {
+      openModal('ادخل لبلكونتك', \`
+        <div class="space-y-3 text-xs">
+          <input id="lSlug" type="text" value="\${esc(state.slug)}" placeholder="كود البلكونة (مثال: 525ctn2)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" dir="ltr" />
+          <input id="lSecret" type="password" placeholder="كلمة السر أو الرمز الاحتياطي (FNS-...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" />
+          <button id="lSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black cursor-pointer">دخول</button>
+        </div>\`);
+      document.getElementById('lSubmitBtn').onclick = async () => {
+        const slug = document.getElementById('lSlug').value.trim().toLowerCase();
+        const secret = document.getElementById('lSecret').value.trim();
+        try {
+          const res = await api('/api/balconies/' + slug + '/login', { method: 'POST', body: JSON.stringify({ secret }) });
+          saveOwnerToken(slug, res.ownerToken);
+          closeModal();
+          location.href = '/h/' + slug;
+        } catch (e) { showToast(e.message); }
+      };
+    };
+
+    function openFriendRecoverModal() {
+      openModal('ساعد صاحبك يرجّع بلكونته', \`
+        <p class="text-xs text-slate-300">اكتب اسمك ونفس الرسالة (أو أول كام كلمة منها) اللي بعتها لصاحب البلكونة:</p>
+        <div class="space-y-2 text-xs">
+          <input id="rName" type="text" placeholder="اسمك اللي كتبته في الفانوس" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-white" />
+          <textarea id="rMsg" rows="3" placeholder="الرسالة أو جزء منها..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-white"></textarea>
+          <button id="rSubmit" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black cursor-pointer">تأكيد</button>
+        </div>\`);
+      document.getElementById('rSubmit').onclick = async () => {
+        try {
+          const res = await api('/api/recovery/' + recoverToken + '/confirm', {
+            method: 'POST',
+            body: JSON.stringify({ senderName: document.getElementById('rName').value, message: document.getElementById('rMsg').value }),
+          });
+          showToast(res.message);
+          if (res.approved) {
+            openModal('تم الاسترجاع بنجاح! ✓', \`<p class="text-xs">الرمز الاحتياطي الجديد:</p><div class="p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-center font-black text-lg">\${res.newBackupCode}</div>\`);
+          } else { closeModal(); }
+        } catch (e) { showToast(e.message); }
+      };
+    }
+
+    document.getElementById('openHelpBtn').onclick = () => {
+      openModal('إزاي فانوسك شغال؟', \`
+        <div class="text-xs space-y-2 leading-relaxed">
+          <p><strong>١. افتح بلكونتك:</strong> باسمك فقط من غير إيميل أو تسجيل معقّد.</p>
+          <p><strong>٢. علّقلي فانوس:</strong> صحابك يختاروا فانوس للبلكونة ومشروب زي <strong>عصير الكوكتيل المصري</strong> وطبق على سفرة الفطار، ويكتبوا دعوة.</p>
+          <p><strong>٣. لحظة المدفع:</strong> السيرفر بيخفي الرسائل تلقائياً لحد مغرب أول يوم رمضان بتوقيت القاهرة.</p>
+        </div>\`);
+    };
+
+    document.getElementById('sceneBalconyBtn').onclick = () => applyScene('balcony');
+    document.getElementById('sceneIftarBtn').onclick = () => applyScene('iftar');
+    document.getElementById('refreshBtn').onclick = loadBalcony;
+
+    document.getElementById('audioToggleBtn').onclick = () => {
+      state.audioOn = !state.audioOn;
+      document.getElementById('audioIcon').textContent = state.audioOn ? '🔊' : '🔇';
+      const el = document.getElementById('bgAudio');
+      if (state.audioOn && el.src) { el.play().catch(() => {}); }
+      else { el.pause(); }
+      showToast(state.audioOn ? 'تم تشغيل الصوت' : 'تم كتم الصوت');
+    };
+
+    setInterval(updateCountdown, 1000);
+
+    if (state.slug) {
+      state.ownerToken = loadOwnerToken(state.slug);
+      loadBalcony();
+    } else {
+      document.getElementById('landingSection').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>`;
+}
