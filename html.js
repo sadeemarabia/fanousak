@@ -15,7 +15,13 @@ export function renderHtml(meta) {
   <meta property="og:title" content="${safeTitle}" />
   <meta property="og:description" content="${safeDesc}" />
   <meta property="og:url" content="${safeUrl}" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#0a0e1c" />
+  <script>
+    (function(){var t;try{t=localStorage.getItem('fanousak_theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    document.querySelector('meta[name="theme-color"]').content=t==='light'?'#f2f0ea':'#0a0e1c';})();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
@@ -63,6 +69,29 @@ export function renderHtml(meta) {
       z-index: 60;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    /* ===== Design tokens ===== */
+    :root{color-scheme:dark;--bg:#0a0e1c;--surface:#121829;--raised:#1b2338;--line:rgba(255,255,255,.09);--ink:#f3f1ea;--muted:#a9b1c6;--lamp:#f2b44c;--lamp-ink:#f7cd85;--teal-ink:#7fd1c4;--red-ink:#f19a90}
+    :root[data-theme="light"]{color-scheme:light;--bg:#f2f0ea;--surface:#fffefb;--raised:#e9e6dd;--line:rgba(27,36,64,.14);--ink:#1b2440;--muted:#4d566f;--lamp:#e9a23b;--lamp-ink:#80490a;--teal-ink:#0f5f55;--red-ink:#9d2f24}
+    html body{background:var(--bg);color:var(--ink);line-height:1.7}
+    html .glass{background:var(--surface);border-color:var(--line);backdrop-filter:none}
+    html .khayamiya-bar{height:3px;opacity:.75}
+    html .shadow-2xl,html .shadow-xl,html .shadow-lg{box-shadow:none}
+    html .lantern-sway{animation:none}
+    html .scene-balcony{background:radial-gradient(ellipse at 50% 0,rgba(242,180,76,.16),transparent 65%),var(--surface);border-color:var(--line)}
+    html .scene-iftar{background:radial-gradient(ellipse at 50% 100%,rgba(184,70,58,.22),transparent 65%),var(--surface);border-color:var(--line)}
+    [data-theme] .text-white,[data-theme] .text-slate-100,[data-theme] .text-slate-200{color:var(--ink)}
+    [data-theme] .text-slate-300,[data-theme] .text-slate-400{color:var(--muted)}
+    [data-theme] .text-amber-100,[data-theme] .text-amber-200,[data-theme] .text-amber-300,[data-theme] [class*="text-amber-200/"]{color:var(--lamp-ink)}
+    [data-theme] .text-emerald-200,[data-theme] .text-emerald-300{color:var(--teal-ink)}
+    [data-theme] .text-rose-300{color:var(--red-ink)}
+    [data-theme] .bg-slate-800,[data-theme] .bg-slate-900,[data-theme] [class*="bg-slate-900/"],[data-theme] [class*="bg-slate-950/"]{background-color:var(--raised)}
+    [data-theme] .bg-slate-950{background-color:var(--bg)}
+    [data-theme] .border-slate-600,[data-theme] .border-slate-700,[data-theme] [class*="border-slate-"]{border-color:var(--line)}
+    [data-theme] input,[data-theme] textarea{color:var(--ink);background:var(--raised)}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+    #previewBar{position:fixed;bottom:12px;right:12px;left:12px;z-index:55;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    #previewBar[hidden]{display:none}
+    #previewBar button{background:var(--surface);color:var(--ink);border:1px solid var(--lamp);border-radius:99px;padding:8px 14px;font-weight:700;font-size:12px}
   </style>
 </head>
 <body class="antialiased">
@@ -70,7 +99,7 @@ export function renderHtml(meta) {
 
   <!-- Header -->
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <a href="/" class="flex items-center gap-2.5 text-right">
         <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏮</span>
         <div>
@@ -79,6 +108,7 @@ export function renderHtml(meta) {
         </div>
       </a>
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="themeToggleBtn" type="button" aria-pressed="false" aria-label="الوضع النهاري" title="الوضع النهاري" class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-600 cursor-pointer">☀️</button>
         <button id="audioToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 cursor-pointer" title="صوتيات شرعية بدون موسيقى">
           <span id="audioIcon">🔇</span> <span class="hidden sm:inline">الصوت</span>
         </button>
@@ -225,6 +255,12 @@ export function renderHtml(meta) {
   <audio id="bgAudio" loop preload="none"></audio>
 
   <div id="toast" class="toast px-5 py-2.5 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl"></div>
+
+  <div id="previewBar" hidden>
+    <button id="pvTheme" type="button">ليلي / نهاري</button>
+    <button id="pvScene" type="button">بلكونة / سفرة</button>
+    <button id="pvLock" type="button">مقفول / مفتوح</button>
+  </div>
 
   <script>
     const INITIAL_SLUG = ${JSON.stringify(initialSlug)};
@@ -656,12 +692,49 @@ export function renderHtml(meta) {
       showToast(state.audioOn ? 'تم تشغيل الصوت' : 'تم كتم الصوت');
     };
 
+    // Theme switcher
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function setTheme(t, save) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f2f0ea' : '#0a0e1c';
+      themeBtn.setAttribute('aria-pressed', String(t === 'light'));
+      themeBtn.textContent = t === 'light' ? '🌙' : '☀️';
+      if (save) { try { localStorage.setItem('fanousak_theme', t); } catch {} }
+    }
+    function flipTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true); }
+    themeBtn.onclick = flipTheme;
+    setTheme(document.documentElement.getAttribute('data-theme'), false);
+
+    // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
+    function showPreview(open) {
+      state.unlockAtMs = open ? Date.now() : Date.now() + 39 * 86400000;
+      state.isUnlocked = open;
+      state.serverOffsetMs = 0;
+      state.balcony = { isOwner: false };
+      document.getElementById('landingSection').classList.add('hidden');
+      document.getElementById('balconySection').classList.remove('hidden');
+      document.getElementById('balconyOwnerTitle').textContent = 'معاينة';
+      document.getElementById('cdStatus').textContent = open ? '🎆 ضرب المدفع! رمضان كريم' : '⏳ متبقي على فتح الفوانيس:';
+      renderGifts([{ id: 0, mode: 'both', lanternShape: 'فانوس هلال', drink: 'سوبيا', dish: 'قطايف', senderName: 'منى', message: open ? 'رمضان كريم وكل سنة وأنت طيب' : null, locked: !open }]);
+      document.getElementById('giftsGrid').style.pointerEvents = 'none';
+      updateCountdown();
+    }
+    if (!state.slug && params.get('preview') === '1') {
+      const bar = document.getElementById('previewBar');
+      bar.hidden = false;
+      let open = false, scene = 'balcony';
+      document.getElementById('pvTheme').onclick = flipTheme;
+      document.getElementById('pvScene').onclick = () => { scene = scene === 'balcony' ? 'iftar' : 'balcony'; applyScene(scene); };
+      document.getElementById('pvLock').onclick = () => { open = !open; showPreview(open); };
+      showPreview(false);
+    }
+
     setInterval(updateCountdown, 1000);
 
     if (state.slug) {
       state.ownerToken = loadOwnerToken(state.slug);
       loadBalcony();
-    } else {
+    } else if (params.get('preview') !== '1') {
       document.getElementById('landingSection').classList.remove('hidden');
     }
   </script>
