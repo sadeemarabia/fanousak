@@ -125,6 +125,13 @@ export function renderHtml(meta) {
     .links{display:flex;justify-content:space-around}.links button,.sheet .row{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px}
     dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:85vh;border:0;border-radius:28px 28px 0 0;padding:20px;background:var(--surface);color:var(--ink);text-align:center}
     .sheet img{max-height:38vh;margin:8px auto;border-radius:16px}.sheet input{width:100%;padding:12px;border-radius:12px;margin:8px 0}
+    html .khayamiya-bar{display:none}
+    html body{overflow-x:hidden}
+    html main{padding-top:0!important} #landingSection,#balconySection{margin-top:0!important}
+    [data-theme="light"] .text-amber-400{color:var(--lamp-ink)}
+    html #balconyHero{background:none;border:0;border-radius:0;padding:0}
+    .stage{width:100vw;margin-inline:calc(50% - 50vw);height:52vh;border-radius:0}
+    .dock{box-shadow:0 -10px 30px rgba(0,0,0,.25)}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -209,7 +216,7 @@ export function renderHtml(meta) {
         <div class="dock">
           <p id="goalText"></p>
           <button type="button" class="big" id="shareBtn">انشر رابط بلكونتك</button>
-          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">دكان رمضان</button><button type="button" id="howBtn">كيف؟</button></div>
+          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">محل رمضان</button><button type="button" id="howBtn">ازاي؟</button></div>
         </div>
         <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
@@ -422,7 +429,7 @@ export function renderHtml(meta) {
     function renderGifts(gifts) {
       document.getElementById('giftsCount').textContent = gifts.length;
       state.lastGifts = gifts;
-      document.getElementById('goalText').textContent = gifts.length < 3 ? 'باقي ' + (3 - gifts.length) + ' فوانيس والمدفع يظهر' : 'المدفع ظهر في بلكونتك 🎉';
+      document.getElementById('goalText').textContent = gifts.length < 3 ? '🎁 لما يوصلك 3 فوانيس، يظهر مدفع الإفطار في مكانك (' + gifts.length + ' من 3)' : '🎉 مبروك، مدفع الإفطار ظهر في مكانك';
       decorate(gifts);
       const grid = document.getElementById('giftsGrid');
       document.getElementById('emptyGiftsBox').classList.toggle('hidden', gifts.length > 0);
@@ -807,8 +814,8 @@ export function renderHtml(meta) {
       W.background = new THREE.Color('#120c2e');
       W.add(new THREE.HemisphereLight('#c9c2ff', '#4a2a18', .7));
       const sun = new THREE.PointLight('#ffd58a', .9, 30); sun.position.set(0, 5, 4); W.add(sun);
-      add(B(14, 8, .4), v.wall, 0, 3.6, -2.4);
-      add(B(14, .3, 8), mat('#8a5a3c'), 0, -.2, 1);
+      add(B(60, 40, .4), v.wall, 0, 8, -2.4);
+      add(B(60, .3, 14), mat('#8a5a3c'), 0, -.2, 3);
       // mashrabiya window with arch
       add(B(2.6, 2.4, .2), mat('#ffcf7a', '#a86a18'), 0, 2.6, -2.15);
       add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#ffcf7a', '#a86a18'), 0, 3.8, -2.04);
@@ -905,7 +912,7 @@ export function renderHtml(meta) {
       let sure = false;
       on('shDel', async () => { if (!sure) { sure = true; document.getElementById('shDel').textContent = 'اضغط تاني للتأكيد، مفيش رجوع'; return; } try { await api('/api/balconies/' + state.slug, { method: 'DELETE' }); leave(); } catch (e) { showToast('معرفناش نحذف'); } });
     });
-    on('shopBtn', () => { if (state.balcony && state.balcony.isOwner) document.getElementById('customBar').scrollIntoView({ behavior: 'smooth' }); else showToast('الدكان لصاحب البلكونة بس'); });
+    on('shopBtn', () => { if (state.balcony && state.balcony.isOwner) document.getElementById('customBar').scrollIntoView({ behavior: 'smooth' }); else showToast('المحل لصاحب البلكونة بس'); });
     on('howBtn', () => openSheet('<h3>إزاي؟</h3><p>١. انشر رابطك.</p><p>٢. أصحابك يعلّقوا فوانيس ورسائل.</p><p>٣. الرسائل تتفتح مع مدفع أول رمضان.</p><h3>الجديد</h3><p>مشهد مجسم ومشاركة وإعدادات.</p>'));
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
