@@ -140,6 +140,15 @@ export function renderHtml(meta) {
     .chips button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--raised);color:var(--ink);cursor:pointer}
     .chips button[aria-pressed="true"],html .opt-pill.active{background:var(--lamp);color:#231708;border-color:var(--lamp);font-weight:700}
     #mStage .stage{width:100%;margin:0;height:210px;min-height:0;border-radius:16px}
+    dialog.sheet{margin:auto;width:calc(100% - 32px);border-radius:24px}
+    #openShareModalBtn{display:none}
+    .ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    #menuPanel{position:absolute;top:100%;left:12px;z-index:60;display:grid;gap:8px;padding:12px;min-width:190px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+    #menuPanel[hidden]{display:none}
+    html #menuPanel button{width:100%;height:auto;padding:10px 12px;text-align:start;border-radius:12px;font-size:13px}
+    .hbtn{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;position:relative}
+    .dot{position:absolute;top:-3px;left:-3px;width:10px;height:10px;border-radius:50%;background:#e5484d}
+    #menuPanel span{display:inline!important}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -150,7 +159,7 @@ export function renderHtml(meta) {
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <a href="/" class="flex items-center gap-2.5 text-right">
-        <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏮</span>
+        <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl text-amber-300"><svg class="ic" style="margin:0" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M12 2v2M8 7h8l1.5 9h-11zM9 19h6M10 16l1-9M14 16l-1-9"/></svg></span>
         <div>
           <div class="text-lg font-black text-amber-300 leading-none">فانوسك</div>
           <div class="text-[11px] text-slate-300 font-semibold mt-0.5">علّقلي فانوس · رمضان مصري</div>
@@ -177,7 +186,7 @@ export function renderHtml(meta) {
       <div id="demoStage"></div>
       <div class="rounded-3xl p-6 sm:p-10 scene-balcony border border-amber-400/30 shadow-2xl text-center space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
-          🌙 رمضان كريم · متوافق مع الضوابط الشرعية (بدون موسيقى)
+          رمضان كريم · متوافق مع الضوابط الشرعية (بدون موسيقى)
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
           افتح بلكونتك وخلي صحابك<br /><span class="text-amber-400">يعلّقولك فوانيس</span> ✨
@@ -224,7 +233,7 @@ export function renderHtml(meta) {
         <div class="dock">
           <p id="goalText"></p>
           <button type="button" class="big" id="shareBtn">انشر رابط بلكونتك</button>
-          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">محل رمضان</button><button type="button" id="howBtn">ازاي؟</button></div>
+          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">محل رمضان</button></div>
         </div>
         <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
@@ -301,7 +310,7 @@ export function renderHtml(meta) {
   </main>
 
   <footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-[11px] text-slate-400">
-    فانوسك · مشروع رمضاني مصري متوافق مع الضوابط الشرعية (أصوات رجالية وابتهالات وتلاوة بدون معازف)
+    فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري
   </footer>
 
   <!-- Modal -->
@@ -829,6 +838,15 @@ export function renderHtml(meta) {
       const sun = new THREE.PointLight('#ffd58a', .9, 30); sun.position.set(0, 5, 4); W.add(sun);
       add(B(60, 40, .4), v.wall, 0, 8, -2.4);
       add(B(60, .3, 14), mat('#a2836d'), 0, -.2, 3);
+      const pattern = (bg, rx, ry) => {
+        const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d');
+        q.fillStyle = bg; q.fillRect(0, 0, 128, 128);
+        [['#e8d6b0', 56], ['#3f6f78', 42], ['#c58a4b', 28], ['#7d3f3a', 14]].forEach((d, i) => { q.fillStyle = d[0]; q.beginPath(); for (let k = 0; k < 16; k++) { const an = k * Math.PI / 8, rr = d[1] * (k % 2 ? .65 : 1); q.lineTo(64 + Math.cos(an) * rr, 64 + Math.sin(an) * rr); } q.fill(); });
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+        return new THREE.MeshStandardMaterial({ map: t, roughness: .95 });
+      };
+      [-4.3, 4.3].forEach(x => add(B(2.6, 7, .1), pattern('#8e3f3a', 2, 5), x, 3.4, -2.1));
+      add(B(6.4, .04, 3.6), pattern('#7d3f3a', 5, 3), 0, -.02, 1);
       // mashrabiya window with arch
       add(B(2.6, 2.4, .2), mat('#8f7d68', '#2a2015'), 0, 2.6, -2.15);
       add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#8f7d68', '#2a2015'), 0, 3.8, -2.04);
@@ -859,19 +877,35 @@ export function renderHtml(meta) {
       const DRINKS = { 'سوبيا': '#efe9da', 'قمر الدين': '#e09a4f', 'تمر هندي': '#7a4a32', 'كركديه': '#9c3b4a', 'عصير كوكتيل مصري': '#dc8a6a' };
       const GLOWS = { 'ذهبي دافئ': '#e8c27a', 'أخضر زمردي': '#86b8a4', 'أزرق نيلي': '#8496c4', 'أحمر خيامية': '#cf8175' };
       const dishOf = (name, x, y, z, tag) => {
-        tag(add(C(.48, .36, .08, 24), mat('#f3ead8'), x, y, z));
-        if (name === 'قطايف') [-.18, .02, .2].forEach(d => { tag(add(new THREE.SphereGeometry(.17, 12, 8, 0, Math.PI), mat('#c98f4e'), x + d, y + .12, z)); });
-        else if (name === 'خشاف وبلح سيوي') for (let k = 0; k < 5; k++) tag(add(new THREE.SphereGeometry(.1, 10, 10), mat('#6e3b24'), x - .2 + k * .1, y + .13, z + (k % 2) * .12));
-        else { tag(add(C(.33, .33, .18, 24), mat('#d39a45'), x, y + .13, z)); tag(add(C(.12, .12, .05, 16), mat('#8fa368'), x, y + .24, z)); }
+        tag(add(C(.5, .36, .07, 32), mat('#f4eee2'), x, y, z));
+        tag(add(new THREE.TorusGeometry(.47, .018, 8, 40), mat('#4f7f8c'), x, y + .04, z)).rotation.x = Math.PI / 2;
+        if (name === 'قطايف') [-.2, .04, .24].forEach((d, k) => { const q = tag(add(new THREE.SphereGeometry(.18, 20, 12, 0, Math.PI), mat('#c4853f'), x + d, y + .1, z + (k - 1) * .06)); q.scale.set(1, 1, .55); q.rotation.x = -1.2; });
+        else if (name === 'خشاف وبلح سيوي') { tag(add(C(.3, .2, .16, 24), mat('#8a4a2a'), x, y + .1, z)); for (let k = 0; k < 9; k++) tag(add(new THREE.SphereGeometry(.075, 10, 10), mat(k % 3 ? '#5a2c1c' : '#d9933f'), x + Math.cos(k * 2.4) * .17 * (k % 2 + .5) / 1.5, y + .21, z + Math.sin(k * 2.4) * .17)).scale.y = .7; }
+        else {
+          tag(add(C(.34, .34, .15, 32), mat('#c98a35'), x, y + .11, z));
+          for (let k = 0; k < 40; k++) tag(add(B(.11, .018, .018), mat(k % 2 ? '#e3ab52' : '#b9772a'), x + Math.cos(k * 2.4) * .3 * Math.sqrt(k / 40), y + .195, z + Math.sin(k * 2.4) * .3 * Math.sqrt(k / 40))).rotation.y = k;
+          for (let k = 0; k < 8; k++) tag(add(new THREE.SphereGeometry(.028, 8, 8), mat('#7f9a55'), x + Math.cos(k) * .1, y + .22, z + Math.sin(k) * .1));
+        }
       };
-      const glass = (name, x, y, z, tag) => { tag(add(C(.2, .15, .55), mat(DRINKS[name] || '#dc8a6a'), x, y, z)); tag(add(C(.015, .015, .4, 6), mat('#e9e4da'), x + .08, y + .4, z)); };
+      const see = (c, o) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: o, roughness: .1, metalness: .3 });
+      const brass = new THREE.MeshStandardMaterial({ color: '#c9a35a', metalness: .65, roughness: .3, emissive: '#3a2a10' });
+      const glass = (name, x, y, z, tag) => {
+        tag(add(C(.21, .16, .6, 24), see('#eaf6ff', .28), x, y, z)); tag(add(C(.19, .15, .42, 24), see(DRINKS[name] || '#dc8a6a', .9), x, y - .07, z));
+        tag(add(new THREE.TorusGeometry(.21, .012, 8, 32), see('#ffffff', .8), x, y + .3, z)).rotation.x = Math.PI / 2;
+        tag(add(C(.016, .016, .55, 8), mat('#c8776a'), x + .08, y + .34, z)).rotation.z = -.3;
+      };
       const lantern = (g, x, y, z, s, tag) => {
-        const col = GLOWS[g.lanternGlow] || '#e8c27a', m = mat(col, col), gold = mat('#b9975b'), name = g.lanternShape || '';
-        v.glow.push(m);
-        const body = name.includes('هلال') ? new THREE.TorusGeometry(.26 * s, .11 * s, 10, 24, 4.6) : name.includes('خشب') ? B(.46 * s, .6 * s, .46 * s) : C(.3 * s, .22 * s, .6 * s, 6);
-        tag(add(body, m, x, y, z));
-        if (name.includes('خشب')) [-.2, 0, .2].forEach(d => tag(add(B(.04 * s, .62 * s, .02), mat('#6b4a34'), x + d * s, y, z + .24 * s)));
-        tag(add(new THREE.ConeGeometry(.33 * s, .3 * s, 6), gold, x, y + .46 * s, z)); tag(add(C(.22 * s, .14 * s, .14 * s, 6), gold, x, y - .38 * s, z));
+        const col = GLOWS[g.lanternGlow] || '#e8c27a', m = see(col, .82), name = g.lanternShape || '';
+        m.emissive.set(col); v.glow.push(m);
+        const wood = name.includes('خشب'), moon = name.includes('هلال'), sides = wood ? 4 : 8;
+        const part = (geo, mm, py) => tag(add(geo, mm, x, y + py * s, z));
+        part(C(.27 * s, .2 * s, .56 * s, sides), m, 0);
+        for (let i = 0; i < sides; i++) { const an = i / sides * Math.PI * 2; const rib = tag(add(C(.014 * s, .014 * s, .58 * s, 6), brass, x + Math.sin(an) * .24 * s, y, z + Math.cos(an) * .24 * s)); rib.rotation.set(-Math.cos(an) * .12, 0, Math.sin(an) * .12); }
+        part(C(.3 * s, .3 * s, .05 * s, sides), brass, .3); part(C(.23 * s, .23 * s, .05 * s, sides), brass, -.3);
+        part(new THREE.SphereGeometry(.25 * s, sides, 8, 0, Math.PI * 2, 0, Math.PI / 2), wood ? mat('#7a5232') : brass, .32);
+        part(C(.02 * s, .07 * s, .14 * s, 8), brass, .62); part(new THREE.TorusGeometry(.08 * s, .016 * s, 8, 20), brass, .76);
+        part(C(.14 * s, .2 * s, .12 * s, sides), brass, -.39);
+        if (moon) part(new THREE.TorusGeometry(.09 * s, .025 * s, 8, 20, 4.4), mat('#fff1c9', '#e8c27a'), .96);
       };
       v.close = scene === 'preview';
       if (v.close) {
@@ -942,7 +976,7 @@ export function renderHtml(meta) {
     document.getElementById('dDeco').onchange = e => dress(document.getElementById('myStage'), e.target.value);
     sync();
     window.syncChips = sync;
-    if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج', ''][k] }))); setSound(0); }
+    if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج', ''][k] }))); dress(document.getElementById('demoStage'), 0); setSound(0); }
 
     // bottom sheets: share, settings, how
     const sheet = document.getElementById('sheet');
@@ -968,7 +1002,44 @@ export function renderHtml(meta) {
       on('shDel', async () => { if (!sure) { sure = true; document.getElementById('shDel').textContent = 'اضغط تاني للتأكيد، مفيش رجوع'; return; } try { await api('/api/balconies/' + state.slug, { method: 'DELETE' }); leave(); } catch (e) { showToast('معرفناش نحذف'); } });
     });
     on('shopBtn', () => { if (state.balcony && state.balcony.isOwner) document.getElementById('customBar').scrollIntoView({ behavior: 'smooth' }); else showToast('المحل لصاحب البلكونة بس'); });
-    on('howBtn', () => openSheet('<h3>إزاي؟</h3><p>١. انشر رابطك.</p><p>٢. أصحابك يعلّقوا فوانيس ورسائل.</p><p>٣. الرسائل تتفتح مع مدفع أول رمضان.</p><h3>الجديد</h3><p>مشهد مجسم ومشاركة وإعدادات.</p>'));
+
+
+    // line icons instead of emojis, next to the label
+    const PATHS = {
+      lantern: 'M9 4h6M12 2v2M8 7h8l1.5 9h-11zM9 19h6M10 16l1-9M14 16l-1-9', share: 'M12 15V3M7 8l5-5 5 5M5 13v7h14v-7', gear: 'M12 9a3 3 0 100 6 3 3 0 000-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+      shop: 'M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M10 20v-6h4v6', help: 'M9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', menu: 'M4 6h16M4 12h16M4 18h16', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2',
+      sound: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6', key: 'M8 11a4 4 0 100 8 4 4 0 000-8M11 12l8-8M16 7l3 3', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', save: 'M12 3v12M7 10l5 5 5-5M5 21h14', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+      cup: 'M7 5h10l-2 15H9zM8 10h8M14 5l2-3', chat: 'M4 5h16v11H9l-5 4z', close: 'M6 6l12 12M18 6L6 18', moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', spark: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z' };
+    const WORDS = [['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
+    const EMOJI = ['☀️','🌙','🔊','🔇','🏮','✨','🥤','🔒','🎁','🎉','⏳','🎆','🌴','🍯','🍮','🥟','🍹','☪','✓','×','📤','📥','🔑','💬','🗑️','🚩','📋','⚙️','❓','📸','🤲','🔗','💾','🔈','🔉','️'];
+    const icon = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATHS[n] + '"/></svg>';
+    const LABELS = { themeToggleBtn: 'المظهر', audioToggleBtn: 'الصوت' };
+    function iconize() {
+      document.querySelectorAll('button, a, h1, h2, h3, #goalText, #cdStatus, header div').forEach(el => {
+        if (el.closest('header') && el.matches('div, h1, a')) return;
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t, had = '';
+        while ((t = walk.nextNode())) { let s = t.nodeValue; EMOJI.forEach(e => { if (s.includes(e)) { had += e; s = s.split(e).join(''); } }); if (s !== t.nodeValue) t.nodeValue = s; }
+        if (LABELS[el.id] && !el.textContent.includes(LABELS[el.id])) el.append(LABELS[el.id]);
+        if (el.querySelector('svg.ic')) return;
+        const text = el.textContent, hit = WORDS.find(w => text.includes(w[0]));
+        const name = hit ? hit[1] : had.includes('×') ? 'close' : had.includes('🏮') ? 'lantern' : el.matches('h1, h2, h3') && text.trim() ? 'spark' : '';
+        if (name) el.insertAdjacentHTML('afterbegin', icon(name));
+      });
+    }
+    // header: only "news" and "menu"
+    const tools = document.getElementById('audioToggleBtn').parentElement;
+    const panel = document.createElement('div'); panel.id = 'menuPanel'; panel.hidden = true;
+    ['openLoginBtn', 'openHelpBtn', 'themeToggleBtn', 'audioToggleBtn'].forEach(id => panel.append(document.getElementById(id)));
+    tools.innerHTML = '<button type="button" class="hbtn" id="newsBtn">الجديد<span class="dot" id="newsDot"></span></button><button type="button" class="hbtn" id="menuBtn" aria-expanded="false">القائمة</button>';
+    document.querySelector('header').append(panel);
+    const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
+    on('menuBtn', () => showMenu(panel.hidden));
+    document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
+    const NEWS = '2.3';
+    try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>فوانيس نحاس بزجاج ملوّن.</p><p>أكل ومشروبات بتفاصيل أوضح.</p><p>سجادة وخيامية، وقائمة أبسط.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    iconize();
+    new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {
