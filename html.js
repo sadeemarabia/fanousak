@@ -155,6 +155,8 @@ export function renderHtml(meta) {
     #sceneBalconyBtn,#sceneIftarBtn{display:none}
     .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.seg button,.mine{padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-weight:800;cursor:pointer;text-align:center;display:block}
     .seg button[aria-pressed="true"]{background:var(--lamp);color:#231708}.mine{border-color:var(--lamp);margin-bottom:8px}
+    html .toast, html .toast.show{background:var(--lamp);color:#231708;border-color:var(--lamp)}
+    .chiplabel{font-size:12px;font-weight:800;color:var(--lamp-ink);text-align:start;margin:10px 2px 2px}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -804,7 +806,7 @@ export function renderHtml(meta) {
     const WALLS = ['#46527a', '#9a6a60', '#617c70', '#73617c'];
     const LAMPS = ['#e8c27a', '#dca193', '#a3c6ba', '#efe6d2'];
     // Put licensed, vocal-only MP3 links in url. The first one is the default.
-    const SOUNDS = [{ name: 'ابتهال', url: '' }, { name: 'نشيد رجالي', url: '' }, { name: 'تلاوة هادئة', url: '' }, { name: 'بدون صوت', url: '' }];
+    const SOUNDS = [{ name: 'ابتهال', url: '' }, { name: 'أناشيد', url: '' }, { name: 'تلاوة هادئة', url: '' }, { name: 'بدون صوت', url: '' }];
     const DISH = ['🍹', '🥤', '🍮', '🥟', '🌴', '🍯'];
     // Three.js scene: balcony or iftar table
     const views = new WeakMap();
@@ -909,7 +911,7 @@ export function renderHtml(meta) {
       const see = (c, o) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: o, roughness: .1, metalness: .3 });
       const brass = new THREE.MeshStandardMaterial({ color: '#c9a35a', metalness: .65, roughness: .3, emissive: '#3a2a10' });
       const glass = (name, x, y, z, tag) => {
-        tag(add(C(.21, .16, .6, 24), see('#eaf6ff', .28), x, y, z)); tag(add(C(.19, .15, .42, 24), see(DRINKS[name] || '#dc8a6a', .9), x, y - .07, z));
+        tag(add(C(.21, .16, .6, 24), see('#eaf6ff', .28), x, y, z)); tag(add(C(.19, .15, .42, 24), name === 'سوبيا' ? new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#8a8a86', roughness: .5 }) : see(DRINKS[name] || '#dc8a6a', .9), x, y - .07, z));
         tag(add(new THREE.TorusGeometry(.21, .012, 8, 32), see('#ffffff', .8), x, y + .3, z)).rotation.x = Math.PI / 2;
         tag(add(C(.016, .016, .55, 8), mat('#c8776a'), x + .08, y + .34, z)).rotation.z = -.3;
       };
@@ -995,7 +997,9 @@ export function renderHtml(meta) {
         c.onclick = () => { sel.value = o.value; sel.onchange({ target: sel }); sync(); save(); };
         row.append(c);
       });
-      bar.append(row);
+      const label = document.createElement('p'); label.className = 'chiplabel';
+      label.textContent = { dWall: 'لون الحيطة', dLamp: 'لون النور', dSound: 'الصوت', dDeco: 'الزينة' }[sel.id];
+      bar.append(label, row);
     });
     let timer;
     function save() {
@@ -1092,7 +1096,16 @@ export function renderHtml(meta) {
       pick('balcony');
       let mine = [];
       try { mine = Object.keys(localStorage).filter(k => k.startsWith('fanousak_owner_') && localStorage.getItem(k)).map(k => k.slice(15)); } catch {}
+      const createBox = document.getElementById('newOwnerName').parentElement;
+      // drop places that were deleted, so a new one can be created
+      mine.forEach(async slug => {
+        const res = await fetch('/api/balconies/' + slug).catch(() => null);
+        if (res && res.status === 404) { localStorage.removeItem('fanousak_owner_' + slug); location.reload(); }
+      });
       if (mine.length) {
+        createBox.style.display = 'none';
+        const note = document.createElement('p'); note.textContent = 'ليك مكان واحد. لو عايز تعمل جديد، احذف القديم من «إعدادات».';
+        createBox.after(note);
         const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'ادخل مكاني';
         b.onclick = () => {
           if (mine.length === 1) { location.href = '/h/' + encodeURIComponent(mine[0]); return; }
