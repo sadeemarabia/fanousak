@@ -70,8 +70,8 @@ export function renderHtml(meta) {
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     /* ===== Design tokens ===== */
-    :root{color-scheme:dark;--bg:#140d2b;--surface:#1f1645;--raised:#2c2058;--line:rgba(255,255,255,.09);--ink:#f3f1ea;--muted:#a9b1c6;--lamp:#ffc247;--lamp-ink:#ffd580;--teal-ink:#7fd1c4;--red-ink:#f19a90}
-    :root[data-theme="light"]{color-scheme:light;--bg:#f2f0ea;--surface:#fffefb;--raised:#e9e6dd;--line:rgba(27,36,64,.14);--ink:#1b2440;--muted:#4d566f;--lamp:#e9a23b;--lamp-ink:#80490a;--teal-ink:#0f5f55;--red-ink:#9d2f24}
+    :root{color-scheme:dark;--bg:#1c1e26;--surface:#262934;--raised:#323642;--line:rgba(255,255,255,.09);--ink:#f3f1ea;--muted:#a9b1c6;--lamp:#d9ab6b;--lamp-ink:#e6c28f;--teal-ink:#7fd1c4;--red-ink:#f19a90}
+    :root[data-theme="light"]{color-scheme:light;--bg:#f3efe8;--surface:#fffdf9;--raised:#ebe5da;--line:rgba(27,36,64,.14);--ink:#1b2440;--muted:#4d566f;--lamp:#cf9a6b;--lamp-ink:#74441f;--teal-ink:#0f5f55;--red-ink:#9d2f24}
     html body{background:var(--bg);color:var(--ink);line-height:1.7}
     html .glass{background:var(--surface);border-color:var(--line);backdrop-filter:none}
     html .khayamiya-bar{height:3px;opacity:.75}
@@ -132,6 +132,14 @@ export function renderHtml(meta) {
     html #balconyHero{background:none;border:0;border-radius:0;padding:0}
     .stage{width:100vw;margin-inline:calc(50% - 50vw);height:52vh;border-radius:0}
     .dock{box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+    html .bg-amber-500,html .bg-amber-400,html .hover\\:bg-amber-400:hover{background:var(--lamp);color:#231708}
+    html .bg-emerald-500{background:#a9c5b5;color:#14241c}
+    html .big{background:var(--lamp);color:#231708}
+    .custom{padding:12px;display:block}.custom select{display:none}.custom.hidden{display:none}
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}
+    .chips button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--raised);color:var(--ink);cursor:pointer}
+    .chips button[aria-pressed="true"],html .opt-pill.active{background:var(--lamp);color:#231708;border-color:var(--lamp);font-weight:700}
+    #mStage .stage{width:100%;margin:0;height:210px;min-height:0;border-radius:16px}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -220,11 +228,11 @@ export function renderHtml(meta) {
         </div>
         <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
-          <select id="dWall" aria-label="لون الحيطة"><option value="0">حيطة كحلي</option><option value="1">طوبي</option><option value="2">أخضر</option><option value="3">بنفسجي</option></select>
+          <select id="dWall" aria-label="لون الحيطة"><option value="0">كحلي هادي</option><option value="1">طوبي</option><option value="2">مريمية</option><option value="3">موف</option></select>
           <select id="dLamp" aria-label="لون النور"><option value="0">نور دهبي</option><option value="1">أحمر</option><option value="2">تركواز</option><option value="3">أبيض</option></select>
           <select id="dSound" aria-label="الصوت"></select>
-          <select id="dDeco" aria-label="الزينة"><option value="0">زينة ورق</option><option value="2">من غير زينة</option></select>
-          <button id="dSave" type="button">حفظ الديكور</button>
+          <select id="dDeco" aria-label="الزينة"><option value="0">زينة ورق</option><option value="1">فرع نور</option><option value="3">زير وقلل</option><option value="2">من غير زينة</option></select>
+          
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex bg-slate-950/70 border border-amber-400/30 rounded-full p-1 gap-1">
@@ -586,6 +594,10 @@ export function renderHtml(meta) {
           <button id="gSendBtn" type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">✨ علّق الهدية دلوقتي</button>
         </div>\`);
 
+      const host = window.giftPreview || (window.giftPreview = Object.assign(document.createElement('div'), { id: 'mStage' }));
+      document.getElementById('mMode').parentElement.before(host);
+      const live = () => makeStage(host, 'preview', [draft]);
+      live();
       const bind = (id, key, cb) => {
         const el = document.getElementById(id);
         el.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -593,6 +605,7 @@ export function renderHtml(meta) {
           b.classList.add('active');
           draft[key] = b.dataset.v;
           if (cb) cb();
+          live();
         });
       };
       bind('mMode', 'mode', () => {
@@ -766,8 +779,8 @@ export function renderHtml(meta) {
     setTheme(document.documentElement.getAttribute('data-theme'), false);
 
     // 3D stage and owner decoration
-    const WALLS = ['#2a1b63', '#8c2f39', '#0f5e63', '#5b1f6e'];
-    const LAMPS = ['#f2b44c', '#ff6b5e', '#4fd6c4', '#fff1cf'];
+    const WALLS = ['#46527a', '#9a6a60', '#617c70', '#73617c'];
+    const LAMPS = ['#e8c27a', '#dca193', '#a3c6ba', '#efe6d2'];
     // Put licensed, vocal-only MP3 links in url. The first one is the default.
     const SOUNDS = [{ name: 'ابتهال', url: '' }, { name: 'نشيد رجالي', url: '' }, { name: 'تلاوة هادئة', url: '' }, { name: 'بدون صوت', url: '' }];
     const DISH = ['🍹', '🥤', '🍮', '🥟', '🌴', '🍯'];
@@ -799,8 +812,8 @@ export function renderHtml(meta) {
           const w = box.firstChild.clientWidth, hh = box.firstChild.clientHeight;
           if (!w) return;
           if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
-          v.cam.position.set(Math.sin(v.turn) * 11, 3.6, Math.cos(v.turn) * 11 * Math.max(1, 1.1 / v.cam.aspect));
-          v.cam.lookAt(0, 2.2, 0);
+          const far = v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect); v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : 3.6, Math.cos(v.turn) * far);
+          v.cam.lookAt(0, v.close ? 2.1 : 2.2, 0);
           v.glow.forEach((m, n) => m.emissiveIntensity = .75 + Math.sin(t / 400 + n) * .2);
           r.render(v.world, v.cam);
         };
@@ -810,15 +823,15 @@ export function renderHtml(meta) {
       const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: e || 0, roughness: .7 });
       const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); W.add(o); return o; };
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), C = (a, b, c, s) => new THREE.CylinderGeometry(a, b, c, s || 16);
-      v.wall = mat('#2a1b63'); v.lamp = mat('#ffc247', '#ffc247');
+      v.wall = mat('#46527a'); v.lamp = mat('#e8c27a', '#e8c27a');
       W.background = new THREE.Color('#120c2e');
       W.add(new THREE.HemisphereLight('#c9c2ff', '#4a2a18', .7));
       const sun = new THREE.PointLight('#ffd58a', .9, 30); sun.position.set(0, 5, 4); W.add(sun);
       add(B(60, 40, .4), v.wall, 0, 8, -2.4);
-      add(B(60, .3, 14), mat('#8a5a3c'), 0, -.2, 3);
+      add(B(60, .3, 14), mat('#a2836d'), 0, -.2, 3);
       // mashrabiya window with arch
-      add(B(2.6, 2.4, .2), mat('#ffcf7a', '#a86a18'), 0, 2.6, -2.15);
-      add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#ffcf7a', '#a86a18'), 0, 3.8, -2.04);
+      add(B(2.6, 2.4, .2), mat('#8f7d68', '#2a2015'), 0, 2.6, -2.15);
+      add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#8f7d68', '#2a2015'), 0, 3.8, -2.04);
       for (let i = -5; i <= 5; i++) { add(B(.07, 2.4, .1), mat('#5b3418'), i * .24, 2.6, -2); add(B(2.6, .07, .1), mat('#5b3418'), 0, 2.6 + i * .22, -2); }
       // crescent and stars
       const moon = add(new THREE.TorusGeometry(.5, .13, 8, 32, 4.4), mat('#ffe9a8', '#ffe9a8'), -3, 5.6, -2); moon.rotation.z = 1.4;
@@ -826,35 +839,56 @@ export function renderHtml(meta) {
       // paper bunting
       v.deco = new THREE.Group(); W.add(v.deco);
       for (let i = 0; i < 15; i++) {
-        const f = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 3), mat(['#e4453a', '#14a89a', '#ffc247'][i % 3]));
+        const f = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 3), mat(['#c8776a', '#7fa79b', '#d9b47a'][i % 3]));
         const x = -4.2 + i * .6; f.position.set(x, 5 + x * x * .03, -1.2); f.rotation.x = Math.PI; v.deco.add(f);
       }
       if (gifts.length >= 3) { const gun = add(C(.16, .24, 1.4), mat('#222'), 2.9, .6, 3.3); gun.rotation.z = 1.2; add(new THREE.TorusGeometry(.35, .09, 8, 24), mat('#6b3f1d'), 2.9, .3, 3.6); }
       const table = scene === 'iftar';
+      v.extra = new THREE.Group(); W.add(v.extra);
+      const put = (o) => { v.extra.add(o); return o; };
+      for (let i = 0; i < 15; i++) { const x = -4.2 + i * .6, o = put(add(new THREE.SphereGeometry(.13, 10, 10), mat('#f3d9a0', '#e8c27a'), x, 4.9 + x * x * .03, -1.2)); o.userData.kind = 1; }
+      [[-2.3, .55], [-1.55, .38], [2.3, .42]].forEach(j => { [add(new THREE.SphereGeometry(j[1], 16, 16), mat('#b5785a'), j[0], j[1], 3.4), add(C(j[1] * .35, j[1] * .5, j[1], 12), mat('#b5785a'), j[0], j[1] * 2.1, 3.4)].forEach(o => { put(o); o.userData.kind = 3; }); });
       if (table) {
         add(C(3.2, 3.2, .18, 48), mat('#b07a45'), 0, 1, .8); add(C(.5, .8, 1, 24), mat('#6b3f1d'), 0, .4, .8);
         add(new THREE.SphereGeometry(.35, 16, 16), v.lamp, 0, 1.5, .2); v.glow.push(v.lamp);
-      } else {
+      } else if (scene !== 'preview') {
         for (let i = -12; i <= 12; i++) add(C(.07, .07, 1.2, 8), mat('#d8b27a'), i * .32, .55, 2.6);
         add(B(8.2, .18, .3), mat('#d8b27a'), 0, 1.2, 2.6);
         add(C(.02, .02, 8, 6), mat('#d9c7a0'), 0, 4.5, .4).rotation.z = Math.PI / 2;
       }
+      const DRINKS = { 'سوبيا': '#efe9da', 'قمر الدين': '#e09a4f', 'تمر هندي': '#7a4a32', 'كركديه': '#9c3b4a', 'عصير كوكتيل مصري': '#dc8a6a' };
+      const GLOWS = { 'ذهبي دافئ': '#e8c27a', 'أخضر زمردي': '#86b8a4', 'أزرق نيلي': '#8496c4', 'أحمر خيامية': '#cf8175' };
+      const dishOf = (name, x, y, z, tag) => {
+        tag(add(C(.48, .36, .08, 24), mat('#f3ead8'), x, y, z));
+        if (name === 'قطايف') [-.18, .02, .2].forEach(d => { tag(add(new THREE.SphereGeometry(.17, 12, 8, 0, Math.PI), mat('#c98f4e'), x + d, y + .12, z)); });
+        else if (name === 'خشاف وبلح سيوي') for (let k = 0; k < 5; k++) tag(add(new THREE.SphereGeometry(.1, 10, 10), mat('#6e3b24'), x - .2 + k * .1, y + .13, z + (k % 2) * .12));
+        else { tag(add(C(.33, .33, .18, 24), mat('#d39a45'), x, y + .13, z)); tag(add(C(.12, .12, .05, 16), mat('#8fa368'), x, y + .24, z)); }
+      };
+      const glass = (name, x, y, z, tag) => { tag(add(C(.2, .15, .55), mat(DRINKS[name] || '#dc8a6a'), x, y, z)); tag(add(C(.015, .015, .4, 6), mat('#e9e4da'), x + .08, y + .4, z)); };
+      const lantern = (g, x, y, z, s, tag) => {
+        const col = GLOWS[g.lanternGlow] || '#e8c27a', m = mat(col, col), gold = mat('#b9975b'), name = g.lanternShape || '';
+        v.glow.push(m);
+        const body = name.includes('هلال') ? new THREE.TorusGeometry(.26 * s, .11 * s, 10, 24, 4.6) : name.includes('خشب') ? B(.46 * s, .6 * s, .46 * s) : C(.3 * s, .22 * s, .6 * s, 6);
+        tag(add(body, m, x, y, z));
+        if (name.includes('خشب')) [-.2, 0, .2].forEach(d => tag(add(B(.04 * s, .62 * s, .02), mat('#6b4a34'), x + d * s, y, z + .24 * s)));
+        tag(add(new THREE.ConeGeometry(.33 * s, .3 * s, 6), gold, x, y + .46 * s, z)); tag(add(C(.22 * s, .14 * s, .14 * s, 6), gold, x, y - .38 * s, z));
+      };
+      v.close = scene === 'preview';
+      if (v.close) {
+        const g = gifts[0], keep = m => m; v.deco.visible = false; v.extra.visible = false;
+        if (g.mode !== 'iftar') lantern(g, g.mode === 'both' ? -1.1 : 0, 2.4, 1, 2, keep);
+        if (g.mode !== 'lantern') { const x = g.mode === 'both' ? .9 : 0; dishOf(g.dish, x - .1, 1.6, 1.2, keep); glass(g.drink, x + .7, 1.9, 1, keep); }
+        return;
+      }
       gifts.slice(0, 12).forEach((g, n) => {
         const tag = m => { m.userData.gift = g; return m; };
-        const col = ['#e4453a', '#14a89a', '#7b4fd1', '#ff8a1f'][n % 4];
         if (table) {
           const an = n / 12 * Math.PI * 2 + .3, x = Math.cos(an) * 2.3, z = .8 + Math.sin(an) * 2.3;
-          tag(add(C(.48, .36, .08, 24), mat('#f3ead8'), x, 1.14, z));
-          if (n % 2) tag(add(C(.2, .15, .55), mat(col), x, 1.45, z));
-          else for (let k = 0; k < 3; k++) tag(add(new THREE.SphereGeometry(.16, 12, 12), mat('#c77a28'), x - .2 + k * .2, 1.3, z));
+          if (n % 2) glass(g.drink, x, 1.4, z, tag); else dishOf(g.dish, x, 1.14, z, tag);
         } else {
           const x = ((n % 6) - Math.min(gifts.length, 6) / 2 + .5) * .95, y = n < 6 ? 3.7 : 2.3;
-          const m = mat(col, col); v.glow.push(m);
           add(C(.012, .012, 4.5 - y - .45, 4), mat('#d9c7a0'), x, (4.5 + y + .45) / 2, .4);
-          const moonShape = (g.lanternShape || '').includes('هلال');
-          tag(add(moonShape ? new THREE.SphereGeometry(.34, 16, 16) : C(.3, .22, .6, 6), m, x, y, .4));
-          tag(add(new THREE.ConeGeometry(.33, .3, 6), mat('#d4a53a'), x, y + .45, .4));
-          tag(add(C(.22, .14, .14, 6), mat('#d4a53a'), x, y - .37, .4));
+          lantern(g, x, y, .4, 1, tag);
         }
       });
     }
@@ -876,17 +910,38 @@ export function renderHtml(meta) {
       makeStage(box, state.balcony ? state.balcony.scenePref : 'balcony', gifts); paint(box, d[0], d[1]);
       ['dWall', 'dLamp', 'dSound', 'dDeco'].forEach((id, k) => document.getElementById(id).value = d[k] || 0);
       dress(box, d[3] || 0);
+      if (window.syncChips) window.syncChips();
       document.getElementById('customBar').classList.toggle('hidden', !(state.balcony && state.balcony.isOwner));
       setSound(d[2]);
     }
-    function dress(box, n) { const v = views.get(box); if (v) v.deco.visible = Number(n) !== 2; }
+    function dress(box, n) { const v = views.get(box); if (!v) return; v.deco.visible = Number(n) === 0; v.extra.children.forEach(o => o.visible = o.userData.kind === Number(n)); }
     document.getElementById('dDeco').onchange = e => dress(document.getElementById('myStage'), e.target.value);
     const picked = () => ['dWall', 'dLamp', 'dSound', 'dDeco'].map(id => document.getElementById(id).value);
     ['dWall', 'dLamp', 'dSound'].forEach(id => document.getElementById(id).onchange = () => { const v = picked(); paint(document.getElementById('myStage'), v[0], v[1]); setSound(v[2]); });
-    document.getElementById('dSave').onclick = async () => {
-      try { const v = picked().join(','); await api('/api/balconies/' + state.slug + '/settings', { method: 'PATCH', body: JSON.stringify({ design: v, scenePref: state.balcony.scenePref }) }); state.balcony.design = v; showToast('اتحفظ الديكور'); }
-      catch (e) { showToast('معرفناش نحفظ، جرّب تاني'); }
-    };
+    const bar = document.getElementById('customBar');
+    document.getElementById('myStage').after(bar);
+    const sync = () => bar.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(document.getElementById(x.parentElement.dataset.for).value === x.dataset.v)));
+    bar.querySelectorAll('select').forEach(sel => {
+      const row = document.createElement('div'); row.className = 'chips'; row.dataset.for = sel.id;
+      [...sel.options].forEach(o => {
+        const c = document.createElement('button'); c.type = 'button'; c.dataset.v = o.value; c.textContent = o.text;
+        c.onclick = () => { sel.value = o.value; sel.onchange({ target: sel }); sync(); save(); };
+        row.append(c);
+      });
+      bar.append(row);
+    });
+    let timer;
+    function save() {
+      const v = picked().join(','); state.balcony.design = v;
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        try { await api('/api/balconies/' + state.slug + '/settings', { method: 'PATCH', body: JSON.stringify({ design: v, scenePref: state.balcony.scenePref }) }); showToast('اتحفظ ✓'); }
+        catch (e) { showToast('معرفناش نحفظ، جرّب تاني'); }
+      }, 500);
+    }
+    document.getElementById('dDeco').onchange = e => dress(document.getElementById('myStage'), e.target.value);
+    sync();
+    window.syncChips = sync;
     if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج', ''][k] }))); setSound(0); }
 
     // bottom sheets: share, settings, how
