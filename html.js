@@ -149,6 +149,12 @@ export function renderHtml(meta) {
     .hbtn{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;position:relative}
     .dot{position:absolute;top:-3px;left:-3px;width:10px;height:10px;border-radius:50%;background:#e5484d}
     #menuPanel span{display:inline!important}
+    .toast:not(.show){pointer-events:none;visibility:hidden}
+    button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    svg.ic{pointer-events:none}
+    #sceneBalconyBtn,#sceneIftarBtn{display:none}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.seg button,.mine{padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-weight:800;cursor:pointer;text-align:center;display:block}
+    .seg button[aria-pressed="true"]{background:var(--lamp);color:#231708}.mine{border-color:var(--lamp);margin-bottom:8px}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -237,7 +243,7 @@ export function renderHtml(meta) {
         </div>
         <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
-          <select id="dWall" aria-label="لون الحيطة"><option value="0">كحلي هادي</option><option value="1">طوبي</option><option value="2">مريمية</option><option value="3">موف</option></select>
+          <select id="dWall" aria-label="لون الحيطة"><option value="0">الأساسي</option><option value="1">طوبي</option><option value="2">مريمية</option><option value="3">موف</option></select>
           <select id="dLamp" aria-label="لون النور"><option value="0">نور دهبي</option><option value="1">أحمر</option><option value="2">تركواز</option><option value="3">أبيض</option></select>
           <select id="dSound" aria-label="الصوت"></select>
           <select id="dDeco" aria-label="الزينة"><option value="0">زينة ورق</option><option value="1">فرع نور</option><option value="3">زير وقلل</option><option value="2">من غير زينة</option></select>
@@ -605,6 +611,11 @@ export function renderHtml(meta) {
 
       const host = window.giftPreview || (window.giftPreview = Object.assign(document.createElement('div'), { id: 'mStage' }));
       document.getElementById('mMode').parentElement.before(host);
+      const iftar = state.balcony && state.balcony.scenePref === 'iftar';
+      draft.mode = iftar ? 'iftar' : 'lantern';
+      document.getElementById('mMode').parentElement.classList.add('hidden');
+      document.getElementById('mLanternBox').classList.toggle('hidden', iftar);
+      document.getElementById('mIftarBox').classList.toggle('hidden', !iftar);
       const live = () => makeStage(host, 'preview', [draft]);
       live();
       const bind = (id, key, cb) => {
@@ -714,12 +725,14 @@ export function renderHtml(meta) {
     document.getElementById('openLoginBtn').onclick = () => {
       openModal('ادخل لبلكونتك', \`
         <div class="space-y-3 text-xs">
-          <input id="lSlug" type="text" value="\${esc(state.slug)}" placeholder="كود البلكونة (مثال: 525ctn2)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" dir="ltr" />
+          <input id="lSlug" type="text" value="\${esc(state.slug)}" placeholder="الصق رابط مكانك هنا" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" dir="ltr" />
           <input id="lSecret" type="password" placeholder="كلمة السر أو الرمز الاحتياطي (FNS-...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white" />
           <button id="lSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black cursor-pointer">دخول</button>
         </div>\`);
       document.getElementById('lSubmitBtn').onclick = async () => {
-        const slug = document.getElementById('lSlug').value.trim().toLowerCase();
+        const raw = document.getElementById('lSlug').value.trim();
+        if (raw.includes('#owner=') && raw.includes('/h/')) { location.href = '/h/' + raw.split('/h/')[1]; return; }
+        const slug = raw.split('/h/').pop().split('#')[0].split('?')[0].toLowerCase();
         const secret = document.getElementById('lSecret').value.trim();
         try {
           const res = await api('/api/balconies/' + slug + '/login', { method: 'POST', body: JSON.stringify({ secret }) });
@@ -821,7 +834,7 @@ export function renderHtml(meta) {
           const w = box.firstChild.clientWidth, hh = box.firstChild.clientHeight;
           if (!w) return;
           if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
-          const far = v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect); v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : 3.6, Math.cos(v.turn) * far);
+          const far = v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect); v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : v.table ? 5.4 : 3.6, Math.cos(v.turn) * far);
           v.cam.lookAt(0, v.close ? 2.1 : 2.2, 0);
           v.glow.forEach((m, n) => m.emissiveIntensity = .75 + Math.sin(t / 400 + n) * .2);
           r.render(v.world, v.cam);
@@ -838,6 +851,9 @@ export function renderHtml(meta) {
       const sun = new THREE.PointLight('#ffd58a', .9, 30); sun.position.set(0, 5, 4); W.add(sun);
       add(B(60, 40, .4), v.wall, 0, 8, -2.4);
       add(B(60, .3, 14), mat('#a2836d'), 0, -.2, 3);
+      const table = scene === 'iftar'; v.table = table; const night = !table;
+      if (table) v.wall.color.set('#5e2f36');
+      v.wall.color.set(table ? '#5e2f36' : '#46527a');
       const pattern = (bg, rx, ry) => {
         const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d');
         q.fillStyle = bg; q.fillRect(0, 0, 128, 128);
@@ -845,15 +861,19 @@ export function renderHtml(meta) {
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
         return new THREE.MeshStandardMaterial({ map: t, roughness: .95 });
       };
-      [-4.3, 4.3].forEach(x => add(B(2.6, 7, .1), pattern('#8e3f3a', 2, 5), x, 3.4, -2.1));
-      add(B(6.4, .04, 3.6), pattern('#7d3f3a', 5, 3), 0, -.02, 1);
+      if (table) [-4.3, 4.3].forEach(x => add(B(2.6, 7, .1), pattern('#8e3f3a', 2, 5), x, 3.4, -2.1));
+      if (table) add(B(6.4, .04, 3.6), pattern('#7d3f3a', 5, 3), 0, -.02, 1);
+      if (!table) {
       // mashrabiya window with arch
       add(B(2.6, 2.4, .2), mat('#8f7d68', '#2a2015'), 0, 2.6, -2.15);
       add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#8f7d68', '#2a2015'), 0, 3.8, -2.04);
       for (let i = -5; i <= 5; i++) { add(B(.07, 2.4, .1), mat('#5b3418'), i * .24, 2.6, -2); add(B(2.6, .07, .1), mat('#5b3418'), 0, 2.6 + i * .22, -2); }
       // crescent and stars
+      }
+      if (night) {
       const moon = add(new THREE.TorusGeometry(.5, .13, 8, 32, 4.4), mat('#ffe9a8', '#ffe9a8'), -3, 5.6, -2); moon.rotation.z = 1.4;
       [[-1.5, 6], [1.6, 5.7], [3.2, 6.1], [2.6, 4.6], [-3.6, 4.2]].forEach(s => add(new THREE.OctahedronGeometry(.11), mat('#fff', '#ffe9a8'), s[0], s[1], -2));
+      }
       // paper bunting
       v.deco = new THREE.Group(); W.add(v.deco);
       for (let i = 0; i < 15; i++) {
@@ -861,7 +881,6 @@ export function renderHtml(meta) {
         const x = -4.2 + i * .6; f.position.set(x, 5 + x * x * .03, -1.2); f.rotation.x = Math.PI; v.deco.add(f);
       }
       if (gifts.length >= 3) { const gun = add(C(.16, .24, 1.4), mat('#222'), 2.9, .6, 3.3); gun.rotation.z = 1.2; add(new THREE.TorusGeometry(.35, .09, 8, 24), mat('#6b3f1d'), 2.9, .3, 3.6); }
-      const table = scene === 'iftar';
       v.extra = new THREE.Group(); W.add(v.extra);
       const put = (o) => { v.extra.add(o); return o; };
       for (let i = 0; i < 15; i++) { const x = -4.2 + i * .6, o = put(add(new THREE.SphereGeometry(.13, 10, 10), mat('#f3d9a0', '#e8c27a'), x, 4.9 + x * x * .03, -1.2)); o.userData.kind = 1; }
@@ -914,6 +933,20 @@ export function renderHtml(meta) {
         if (g.mode !== 'lantern') { const x = g.mode === 'both' ? .9 : 0; dishOf(g.dish, x - .1, 1.6, 1.2, keep); glass(g.drink, x + .7, 1.9, 1, keep); }
         return;
       }
+      if (!table) {
+        // street: far buildings with lit windows, potted plants, a second string of small lanterns
+        for (let i = 0; i < 9; i++) { const x = -6 + i * 1.5, t = 1.6 + (i * 7 % 5) * .45; add(B(1.3, t, .1), mat('#2b2f4a'), x, t / 2, -2.12); for (let k = 0; k < 3; k++) add(B(.18, .24, .05), mat('#f3d9a0', k % 2 ? '#e8c27a' : '#6b5a3a'), x - .3 + k * .3, t - .45, -2.04); }
+        [-3.2, -2.5, 2.5, 3.2].forEach((x, i) => { add(C(.26, .18, .4, 14), mat('#b5785a'), x, .2, 2); for (let k = 0; k < 7; k++) add(new THREE.SphereGeometry(.17, 8, 8), mat(k % 2 ? '#5f8a68' : '#7ba37c'), x + Math.cos(k * 2.4) * .18, .55 + (k % 3) * .15 + (i % 2) * .1, 2 + Math.sin(k * 2.4) * .15); });
+        for (let i = 0; i < 9; i++) { const x = -3.6 + i * .9, col = ['#c8776a', '#7fa79b', '#d9b47a'][i % 3]; add(C(.09, .07, .2, 6), mat(col, col), x, 5.45, -.6); add(new THREE.ConeGeometry(.11, .11, 6), mat('#b9975b'), x, 5.6, -.6); }
+      } else if (scene === 'iftar') {
+        add(C(1.05, 1.05, .03, 48), pattern('#7d3f3a', 1, 1), 0, 1.11, .8);
+        // cushions, hanging chandelier, pitchers and date bowls
+        [[-3.9, 1.6], [3.9, 1.6], [-2.8, -1.2], [2.8, -1.2]].forEach((c, i) => { add(B(1.3, .45, .9), pattern(i % 2 ? '#3f6f78' : '#8e3f3a', 2, 1), c[0], .25, c[1]); add(B(1.3, .7, .25), pattern(i % 2 ? '#3f6f78' : '#8e3f3a', 2, 1), c[0], .75, c[1] - .4); });
+        add(C(.02, .02, 2, 6), mat('#b9975b'), 0, 6, .6); add(new THREE.TorusGeometry(.9, .05, 8, 40), mat('#b9975b'), 0, 4.9, .6).rotation.x = Math.PI / 2;
+        for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, x = Math.cos(an) * .9, z = .6 + Math.sin(an) * .9; add(new THREE.SphereGeometry(.13, 10, 10), v.lamp, x, 4.7, z); add(new THREE.ConeGeometry(.15, .18, 8), mat('#b9975b'), x, 4.9, z); }
+        [-.55, .55].forEach(x => { add(C(.16, .26, .6, 20), mat('#b9975b'), x, 1.42, .9); add(C(.09, .13, .25, 16), mat('#b9975b'), x, 1.83, .9); add(new THREE.TorusGeometry(.17, .03, 8, 20), mat('#b9975b'), x + .25, 1.5, .9); });
+        [-.9, 0, .9].forEach(x => { add(C(.28, .18, .14, 20), mat('#f4eee2'), x, 1.19, 1.7); for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(.07, 8, 8), mat('#6e3b24'), x + Math.cos(k * 1.3) * .12, 1.3, 1.7 + Math.sin(k * 1.3) * .12); });
+      }
       gifts.slice(0, 12).forEach((g, n) => {
         const tag = m => { m.userData.gift = g; return m; };
         if (table) {
@@ -926,7 +959,7 @@ export function renderHtml(meta) {
         }
       });
     }
-    function paint(box, w, l) { const v = views.get(box); if (v) { v.wall.color.set(WALLS[w]); v.lamp.color.set(LAMPS[l]); v.lamp.emissive.set(LAMPS[l]); } }
+    function paint(box, w, l) { const v = views.get(box); if (v) { v.wall.color.set((v.table ? ['#5e2f36', '#7a4a38', '#514636', '#5b3a52'] : WALLS)[w]); v.lamp.color.set(LAMPS[l]); v.lamp.emissive.set(LAMPS[l]); } }
     const audioEl = document.getElementById('bgAudio');
     function setSound(n) {
       const url = SOUNDS[n] ? SOUNDS[n].url : '';
@@ -976,7 +1009,7 @@ export function renderHtml(meta) {
     document.getElementById('dDeco').onchange = e => dress(document.getElementById('myStage'), e.target.value);
     sync();
     window.syncChips = sync;
-    if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج', ''][k] }))); dress(document.getElementById('demoStage'), 0); setSound(0); }
+    if (!state.slug) setSound(0);
 
     // bottom sheets: share, settings, how
     const sheet = document.getElementById('sheet');
@@ -1040,6 +1073,27 @@ export function renderHtml(meta) {
     on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>فوانيس نحاس بزجاج ملوّن.</p><p>أكل ومشروبات بتفاصيل أوضح.</p><p>سجادة وخيامية، وقائمة أبسط.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
     iconize();
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    // home: preview both themes, then create; saved places open with one tap
+    if (!state.slug) {
+      const demo = document.getElementById('demoStage');
+      const names = ['منى', 'أحمد', 'سارة', 'عمر', 'ليلى', 'يوسف'];
+      const sample = names.map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج'][k % 3], drink: ['سوبيا', 'كركديه', 'قمر الدين'][k % 3], dish: ['كنافة', 'قطايف', 'خشاف وبلح سيوي'][k % 3] }));
+      const seg = document.createElement('div'); seg.className = 'seg';
+      seg.innerHTML = '<button type="button" data-s="balcony">بلكونة الفوانيس</button><button type="button" data-s="iftar">سفرة الإفطار</button>';
+      demo.before(seg);
+      const pick = s => {
+        state.scenePref = s; makeStage(demo, s, sample); dress(demo, 0);
+        seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+        document.getElementById('createBalconyBtn').textContent = s === 'iftar' ? 'ابدأ بالسفرة' : 'ابدأ بالبلكونة';
+      };
+      seg.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.s));
+      pick('balcony');
+      let mine = [];
+      try { mine = Object.keys(localStorage).filter(k => k.startsWith('fanousak_owner_') && localStorage.getItem(k)).map(k => k.slice(15)); } catch {}
+      mine.slice(0, 3).forEach((slug, i) => { const a = document.createElement('a'); a.className = 'mine'; a.href = '/h/' + encodeURIComponent(slug); a.textContent = 'ادخل مكاني' + (mine.length > 1 ? ' ' + (i + 1) : ''); seg.before(a); });
+      if (!mine.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.width = '100%'; b.textContent = 'عندي مكان، دخّلني'; b.onclick = () => document.getElementById('openLoginBtn').click(); seg.before(b); }
+    }
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {
