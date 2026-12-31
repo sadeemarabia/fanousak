@@ -119,7 +119,14 @@ export function renderHtml(meta) {
     .stage .lan i.wood{border-radius:0;clip-path:polygon(50% 0,100% 25%,85% 100%,15% 100%,0 25%);background:repeating-linear-gradient(45deg,#6b3f1d 0 5px,var(--lamp3) 5px 8px)}
     .stage .lan i.tin{background:conic-gradient(#e4453a,#ffc247,#14a89a,#7b4fd1,#e4453a)}
     .iftar .lan i.moon,.iftar .lan i.wood,.iftar .lan i.tin{background:#f3ead8;clip-path:none;border-radius:50%}
+    .stage{height:58vh;min-height:340px}.stage canvas{width:100%;height:100%;display:block}
+    .dock{position:relative;margin-top:-28px;padding:18px;border-radius:28px 28px 0 0;background:var(--surface);display:grid;gap:10px;text-align:center}
+    .big{width:100%;padding:14px;border-radius:16px;border:0;background:var(--lamp);color:#2a1606;font-weight:800;cursor:pointer}
+    .links{display:flex;justify-content:space-around}.links button,.sheet .row{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px}
+    dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:85vh;border:0;border-radius:28px 28px 0 0;padding:20px;background:var(--surface);color:var(--ink);text-align:center}
+    .sheet img{max-height:38vh;margin:8px auto;border-radius:16px}.sheet input{width:100%;padding:12px;border-radius:12px;margin:8px 0}
   </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body class="antialiased">
   <div class="khayamiya-bar w-full"></div>
@@ -199,11 +206,17 @@ export function renderHtml(meta) {
     <section id="balconySection" class="hidden space-y-6">
       <div id="balconyHero" class="rounded-3xl p-5 sm:p-8 scene-balcony border border-amber-400/30 shadow-2xl space-y-5">
         <div id="myStage"></div>
+        <div class="dock">
+          <p id="goalText"></p>
+          <button type="button" class="big" id="shareBtn">انشر رابط بلكونتك</button>
+          <div class="links"><button type="button" id="setBtn">إعدادات</button><button type="button" id="shopBtn">دكان رمضان</button><button type="button" id="howBtn">كيف؟</button></div>
+        </div>
+        <dialog id="sheet" class="sheet"></dialog>
         <div id="customBar" class="custom hidden">
           <select id="dWall" aria-label="لون الحيطة"><option value="0">حيطة كحلي</option><option value="1">طوبي</option><option value="2">أخضر</option><option value="3">بنفسجي</option></select>
           <select id="dLamp" aria-label="لون النور"><option value="0">نور دهبي</option><option value="1">أحمر</option><option value="2">تركواز</option><option value="3">أبيض</option></select>
           <select id="dSound" aria-label="الصوت"></select>
-          <select id="dDeco" aria-label="الزينة"><option value="0">زينة ورق</option><option value="1">فرع نور</option><option value="2">من غير زينة</option></select>
+          <select id="dDeco" aria-label="الزينة"><option value="0">زينة ورق</option><option value="2">من غير زينة</option></select>
           <button id="dSave" type="button">حفظ الديكور</button>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -409,6 +422,7 @@ export function renderHtml(meta) {
     function renderGifts(gifts) {
       document.getElementById('giftsCount').textContent = gifts.length;
       state.lastGifts = gifts;
+      document.getElementById('goalText').textContent = gifts.length < 3 ? 'باقي ' + (3 - gifts.length) + ' فوانيس والمدفع يظهر' : 'المدفع ظهر في بلكونتك 🎉';
       decorate(gifts);
       const grid = document.getElementById('giftsGrid');
       document.getElementById('emptyGiftsBox').classList.toggle('hidden', gifts.length > 0);
@@ -750,28 +764,94 @@ export function renderHtml(meta) {
     // Put licensed, vocal-only MP3 links in url. The first one is the default.
     const SOUNDS = [{ name: 'ابتهال', url: '' }, { name: 'نشيد رجالي', url: '' }, { name: 'تلاوة هادئة', url: '' }, { name: 'بدون صوت', url: '' }];
     const DISH = ['🍹', '🥤', '🍮', '🥟', '🌴', '🍯'];
+    // Three.js scene: balcony or iftar table
+    const views = new WeakMap();
     function makeStage(box, scene, gifts) {
-      box.innerHTML = '<div class="stage ' + (scene === 'iftar' ? 'iftar' : '') + '"><div class="room"><div class="wall"></div><div class="floor"></div><div class="rope"></div><div class="items"></div><div class="rail"></div></div></div>';
-      // crescent, stars, mosque skyline and the iftar cannon
-      const sky = document.createElement('div'); sky.className = 'sky';
-      [['☪', 8, 30, 34], ['✦', 22, 12, 14], ['✧', 40, 45, 12], ['✦', 66, 15, 10], ['✧', 80, 40, 16], ['✦', 92, 14, 12]].forEach((c, n) => {
-        const s = document.createElement('span'); s.textContent = c[0]; s.style.cssText = 'left:' + c[1] + '%;top:' + c[2] + '%;font-size:' + c[3] + 'px;animation-delay:' + n * .3 + 's'; sky.append(s);
-      });
-      sky.insertAdjacentHTML('beforeend', '<svg class="city" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V60H30V20L35 8L40 20V60H60Q90 15 120 60H150V45H180V90M180 90V55H230Q260 10 290 55H320V25L325 12L330 25V55H360V70H400V90Z"/><circle cx="135" cy="74" r="9"/><path d="M135 68L165 55L169 63L140 78Z"/></svg>');
-      const deco = document.createElement('div'); deco.className = 'deco';
-      for (let n = 0; n < 12; n++) deco.append(document.createElement('b'));
-      box.querySelector('.room').append(sky, deco);
-      const items = box.querySelector('.items'), room = box.querySelector('.room');
+      if (!window.THREE) { box.textContent = 'المشهد محتاج إنترنت، حدّث الصفحة'; return; }
+      let v = views.get(box);
+      if (!v) {
+        box.innerHTML = '<div class="stage"></div>';
+        const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        box.firstChild.append(r.domElement);
+        v = { r: r, cam: new THREE.PerspectiveCamera(48, 1, .1, 100), turn: 0 };
+        views.set(box, v);
+        const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+        r.domElement.onclick = e => {
+          const q = r.domElement.getBoundingClientRect();
+          pt.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2);
+          ray.setFromCamera(pt, v.cam);
+          const hit = ray.intersectObjects(v.world.children, true).find(x => x.object.userData.gift);
+          if (!hit) return;
+          const g = hit.object.userData.gift;
+          showToast(g.locked || !g.message ? 'رسالة ' + g.senderName + ' مقفولة لحد المدفع 🔒' : g.senderName + ': ' + g.message);
+        };
+        r.domElement.onpointermove = e => { v.turn = (e.offsetX / r.domElement.clientWidth - .5) * .3; };
+        const loop = t => {
+          requestAnimationFrame(loop);
+          const w = box.firstChild.clientWidth, hh = box.firstChild.clientHeight;
+          if (!w) return;
+          if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
+          v.cam.position.set(Math.sin(v.turn) * 11, 3.6, Math.cos(v.turn) * 11 * Math.max(1, 1.1 / v.cam.aspect));
+          v.cam.lookAt(0, 2.2, 0);
+          v.glow.forEach((m, n) => m.emissiveIntensity = .75 + Math.sin(t / 400 + n) * .2);
+          r.render(v.world, v.cam);
+        };
+        requestAnimationFrame(loop);
+      }
+      const W = v.world = new THREE.Scene(); v.glow = [];
+      const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: e || 0, roughness: .7 });
+      const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); W.add(o); return o; };
+      const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), C = (a, b, c, s) => new THREE.CylinderGeometry(a, b, c, s || 16);
+      v.wall = mat('#2a1b63'); v.lamp = mat('#ffc247', '#ffc247');
+      W.background = new THREE.Color('#120c2e');
+      W.add(new THREE.HemisphereLight('#c9c2ff', '#4a2a18', .7));
+      const sun = new THREE.PointLight('#ffd58a', .9, 30); sun.position.set(0, 5, 4); W.add(sun);
+      add(B(14, 8, .4), v.wall, 0, 3.6, -2.4);
+      add(B(14, .3, 8), mat('#8a5a3c'), 0, -.2, 1);
+      // mashrabiya window with arch
+      add(B(2.6, 2.4, .2), mat('#ffcf7a', '#a86a18'), 0, 2.6, -2.15);
+      add(new THREE.CircleGeometry(1.3, 32, 0, Math.PI), mat('#ffcf7a', '#a86a18'), 0, 3.8, -2.04);
+      for (let i = -5; i <= 5; i++) { add(B(.07, 2.4, .1), mat('#5b3418'), i * .24, 2.6, -2); add(B(2.6, .07, .1), mat('#5b3418'), 0, 2.6 + i * .22, -2); }
+      // crescent and stars
+      const moon = add(new THREE.TorusGeometry(.5, .13, 8, 32, 4.4), mat('#ffe9a8', '#ffe9a8'), -3, 5.6, -2); moon.rotation.z = 1.4;
+      [[-1.5, 6], [1.6, 5.7], [3.2, 6.1], [2.6, 4.6], [-3.6, 4.2]].forEach(s => add(new THREE.OctahedronGeometry(.11), mat('#fff', '#ffe9a8'), s[0], s[1], -2));
+      // paper bunting
+      v.deco = new THREE.Group(); W.add(v.deco);
+      for (let i = 0; i < 15; i++) {
+        const f = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 3), mat(['#e4453a', '#14a89a', '#ffc247'][i % 3]));
+        const x = -4.2 + i * .6; f.position.set(x, 5 + x * x * .03, -1.2); f.rotation.x = Math.PI; v.deco.add(f);
+      }
+      if (gifts.length >= 3) { const gun = add(C(.16, .24, 1.4), mat('#222'), 2.9, .6, 3.3); gun.rotation.z = 1.2; add(new THREE.TorusGeometry(.35, .09, 8, 24), mat('#6b3f1d'), 2.9, .3, 3.6); }
+      const table = scene === 'iftar';
+      if (table) {
+        add(C(3.2, 3.2, .18, 48), mat('#b07a45'), 0, 1, .8); add(C(.5, .8, 1, 24), mat('#6b3f1d'), 0, .4, .8);
+        add(new THREE.SphereGeometry(.35, 16, 16), v.lamp, 0, 1.5, .2); v.glow.push(v.lamp);
+      } else {
+        for (let i = -12; i <= 12; i++) add(C(.07, .07, 1.2, 8), mat('#d8b27a'), i * .32, .55, 2.6);
+        add(B(8.2, .18, .3), mat('#d8b27a'), 0, 1.2, 2.6);
+        add(C(.02, .02, 8, 6), mat('#d9c7a0'), 0, 4.5, .4).rotation.z = Math.PI / 2;
+      }
       gifts.slice(0, 12).forEach((g, n) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'lan';
-        const icon = document.createElement('i'); const shape = g.lanternShape || ''; icon.className = shape.includes('هلال') ? 'moon' : shape.includes('خشب') ? 'wood' : shape.includes('صاج') ? 'tin' : ''; if (scene === 'iftar') icon.textContent = DISH[n % DISH.length];
-        b.append(icon, document.createTextNode(g.senderName));
-        b.onclick = () => showToast(g.locked || !g.message ? 'رسالة ' + g.senderName + ' مقفولة لحد المدفع 🔒' : g.senderName + ': ' + g.message);
-        items.append(b);
+        const tag = m => { m.userData.gift = g; return m; };
+        const col = ['#e4453a', '#14a89a', '#7b4fd1', '#ff8a1f'][n % 4];
+        if (table) {
+          const an = n / 12 * Math.PI * 2 + .3, x = Math.cos(an) * 2.3, z = .8 + Math.sin(an) * 2.3;
+          tag(add(C(.48, .36, .08, 24), mat('#f3ead8'), x, 1.14, z));
+          if (n % 2) tag(add(C(.2, .15, .55), mat(col), x, 1.45, z));
+          else for (let k = 0; k < 3; k++) tag(add(new THREE.SphereGeometry(.16, 12, 12), mat('#c77a28'), x - .2 + k * .2, 1.3, z));
+        } else {
+          const x = ((n % 6) - Math.min(gifts.length, 6) / 2 + .5) * .95, y = n < 6 ? 3.7 : 2.3;
+          const m = mat(col, col); v.glow.push(m);
+          add(C(.012, .012, 4.5 - y - .45, 4), mat('#d9c7a0'), x, (4.5 + y + .45) / 2, .4);
+          const moonShape = (g.lanternShape || '').includes('هلال');
+          tag(add(moonShape ? new THREE.SphereGeometry(.34, 16, 16) : C(.3, .22, .6, 6), m, x, y, .4));
+          tag(add(new THREE.ConeGeometry(.33, .3, 6), mat('#d4a53a'), x, y + .45, .4));
+          tag(add(C(.22, .14, .14, 6), mat('#d4a53a'), x, y - .37, .4));
+        }
       });
-      box.firstChild.onpointermove = e => { const r = box.getBoundingClientRect(); room.style.transform = 'rotateY(' + ((e.clientX - r.left) / r.width - .5) * 12 + 'deg)'; };
     }
-    function paint(box, w, l) { const s = box.firstChild; if (s) { s.style.setProperty('--wall', WALLS[w]); s.style.setProperty('--lamp3', LAMPS[l]); } }
+    function paint(box, w, l) { const v = views.get(box); if (v) { v.wall.color.set(WALLS[w]); v.lamp.color.set(LAMPS[l]); v.lamp.emissive.set(LAMPS[l]); } }
     const audioEl = document.getElementById('bgAudio');
     function setSound(n) {
       const url = SOUNDS[n] ? SOUNDS[n].url : '';
@@ -792,7 +872,7 @@ export function renderHtml(meta) {
       document.getElementById('customBar').classList.toggle('hidden', !(state.balcony && state.balcony.isOwner));
       setSound(d[2]);
     }
-    function dress(box, n) { const e = box.querySelector('.deco'); e.className = Number(n) === 1 ? 'deco bulbs' : 'deco'; e.hidden = Number(n) === 2; e.style.display = Number(n) === 2 ? 'none' : ''; }
+    function dress(box, n) { const v = views.get(box); if (v) v.deco.visible = Number(n) !== 2; }
     document.getElementById('dDeco').onchange = e => dress(document.getElementById('myStage'), e.target.value);
     const picked = () => ['dWall', 'dLamp', 'dSound', 'dDeco'].map(id => document.getElementById(id).value);
     ['dWall', 'dLamp', 'dSound'].forEach(id => document.getElementById(id).onchange = () => { const v = picked(); paint(document.getElementById('myStage'), v[0], v[1]); setSound(v[2]); });
@@ -801,6 +881,32 @@ export function renderHtml(meta) {
       catch (e) { showToast('معرفناش نحفظ، جرّب تاني'); }
     };
     if (!state.slug) { makeStage(document.getElementById('demoStage'), 'balcony', ['منى', 'أحمد', 'سارة', 'عمر'].map((n, k) => ({ senderName: n, locked: true, lanternShape: ['هلال', 'خشب', 'صاج', ''][k] }))); setSound(0); }
+
+    // bottom sheets: share, settings, how
+    const sheet = document.getElementById('sheet');
+    function openSheet(html) { sheet.innerHTML = html + '<button type="button" class="row" id="shClose">إغلاق</button>'; sheet.showModal(); document.getElementById('shClose').onclick = () => sheet.close(); }
+    const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
+    const pageUrl = () => location.origin + '/h/' + state.slug;
+    on('shareBtn', () => {
+      const c = document.querySelector('#myStage canvas'), img = c ? c.toDataURL('image/png') : '';
+      openSheet('<h3>انشر رابط بلكونتك</h3><img id="shImg" alt="صورة مكانك"><button type="button" class="big" id="shGo">مشاركة</button><button type="button" class="row" id="shCopy">نسخ الرابط</button><a class="row" id="shSave" download="fanousak.png">حفظ الصورة</a>');
+      document.getElementById('shImg').src = img; document.getElementById('shSave').href = img;
+      on('shCopy', () => navigator.clipboard.writeText(pageUrl()).then(() => showToast('الرابط اتنسخ')));
+      on('shGo', () => { const text = 'علّقلي فانوس 🌙 ' + pageUrl(); if (navigator.share) navigator.share({ text: text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text)); });
+    });
+    on('setBtn', () => {
+      if (!state.balcony || !state.balcony.isOwner) return showToast('الإعدادات لصاحب البلكونة بس');
+      openSheet('<h3>بلكونتك</h3><input id="shName" maxlength="32" aria-label="اسم البلكونة"><button type="button" class="big" id="shRename">احفظ الاسم</button><button type="button" class="row" id="shWa">احفظها في واتسابك</button><button type="button" class="row" id="shOut">خروج من الجهاز</button><button type="button" class="row" id="shDel">حذف البلكونة وكل الفوانيس</button>');
+      document.getElementById('shName').value = document.getElementById('balconyOwnerTitle').textContent;
+      const leave = () => { Object.keys(localStorage).filter(k => k.includes(state.slug)).forEach(k => localStorage.removeItem(k)); location.href = '/'; };
+      on('shRename', async () => { try { await api('/api/balconies/' + state.slug + '/settings', { method: 'PATCH', body: JSON.stringify({ ownerName: document.getElementById('shName').value }) }); location.reload(); } catch (e) { showToast('معرفناش نحفظ'); } });
+      on('shWa', () => window.open('https://wa.me/?text=' + encodeURIComponent('رابطي السري، متبعتوش لحد: ' + pageUrl() + '#owner=' + state.ownerToken)));
+      on('shOut', leave);
+      let sure = false;
+      on('shDel', async () => { if (!sure) { sure = true; document.getElementById('shDel').textContent = 'اضغط تاني للتأكيد، مفيش رجوع'; return; } try { await api('/api/balconies/' + state.slug, { method: 'DELETE' }); leave(); } catch (e) { showToast('معرفناش نحذف'); } });
+    });
+    on('shopBtn', () => { if (state.balcony && state.balcony.isOwner) document.getElementById('customBar').scrollIntoView({ behavior: 'smooth' }); else showToast('الدكان لصاحب البلكونة بس'); });
+    on('howBtn', () => openSheet('<h3>إزاي؟</h3><p>١. انشر رابطك.</p><p>٢. أصحابك يعلّقوا فوانيس ورسائل.</p><p>٣. الرسائل تتفتح مع مدفع أول رمضان.</p><h3>الجديد</h3><p>مشهد مجسم ومشاركة وإعدادات.</p>'));
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {
