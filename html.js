@@ -166,7 +166,7 @@ export function renderHtml(meta) {
     :root{--gold1:#ffe3a3;--gold2:#e08a5f} :root[data-theme="light"]{--gold1:#a8641c;--gold2:#8e3f3a}
     .ic{stroke:url(#gold);fill:var(--lamp);fill-opacity:.2;width:1.45em;height:1.45em;filter:drop-shadow(0 0 3px rgba(224,160,90,.55))}
     .big .ic,.bg-amber-500 .ic,.active .ic,[aria-pressed="true"] .ic{stroke:currentColor;filter:none}
-    .stage canvas{touch-action:pan-y}
+    .stage canvas{touch-action:none;cursor:grab}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -842,6 +842,7 @@ export function renderHtml(meta) {
         views.set(box, v);
         const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
         r.domElement.onclick = e => {
+          if (v.dragged && v.dragged()) return;
           const q = r.domElement.getBoundingClientRect();
           pt.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2);
           ray.setFromCamera(pt, v.cam);
@@ -850,7 +851,18 @@ export function renderHtml(meta) {
           const g = hit.object.userData.gift;
           showToast(g.locked || !g.message ? 'رسالة ' + g.senderName + ' مقفولة لحد المدفع 🔒' : g.senderName + ': ' + g.message);
         };
-        r.domElement.onpointermove = e => { v.turn = (e.offsetX / r.domElement.clientWidth - .5) * .3; };
+        v.tilt = 0;
+        let last = null, moved = 0, fingers = 0;
+        const el = r.domElement, clamp = (n, a) => Math.min(a, Math.max(-a, n));
+        el.addEventListener('pointerdown', e => { fingers++; last = { x: e.clientX, y: e.clientY }; if (fingers === 1) moved = 0; });
+        el.addEventListener('pointermove', e => {
+          if (!last || fingers !== 1) return;
+          const dx = e.clientX - last.x, dy = e.clientY - last.y; last = { x: e.clientX, y: e.clientY };
+          moved += Math.abs(dx) + Math.abs(dy);
+          v.turn = clamp(v.turn + dx * .005, .85); v.tilt = clamp(v.tilt + dy * .003, .45);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => { if (n !== 'pointerleave' || last) fingers = Math.max(0, fingers - 1); last = null; }));
+        v.dragged = () => moved > 10;
         v.zoom = 1;
         let start = 0, base = 1;
         const span = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -865,8 +877,16 @@ export function renderHtml(meta) {
           const w = box.firstChild.clientWidth, hh = box.firstChild.clientHeight;
           if (!w) return;
           if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
-          const far = (v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect)) / v.zoom; v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : v.table ? 5.4 : 3.6, Math.cos(v.turn) * far);
-          v.cam.lookAt(0, v.close ? 2.1 : 2.2, 0);
+          if (v.inside) {
+            const z = 11.4 - (v.zoom - 1) * 5.5;
+            v.cam.position.set(v.turn * 1.5, 3.4, z);
+            v.cam.lookAt(-v.turn * 4.5, 2.5 + v.tilt * 6, -1.5);
+          } else {
+            const far = (v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect)) / v.zoom;
+            const y = (v.close ? 2.6 : v.table ? 5.4 : 3.6) + v.tilt * 7;
+            v.cam.position.set(-Math.sin(v.turn) * far, y, Math.cos(v.turn) * far);
+            v.cam.lookAt(0, v.close ? 2.1 : 2.2, 0);
+          }
           v.glow.forEach((m, n) => m.emissiveIntensity = .75 + Math.sin(t / 400 + n) * .2);
           r.render(v.world, v.cam);
         };
@@ -963,6 +983,44 @@ export function renderHtml(meta) {
         if (moon) part(new THREE.TorusGeometry(.09 * s, .025 * s, 8, 20, 4.4), mat('#fff1c9', '#e8c27a'), .96);
       };
       v.close = scene === 'preview';
+      v.inside = scene === 'balcony';
+      if (v.inside) {
+        W.children.slice().forEach(o => { if (!o.isLight) W.remove(o); });
+        v.deco = new THREE.Group(); v.extra = new THREE.Group(); W.add(v.deco, v.extra);
+        W.background = new THREE.Color('#1b2140');
+        const wood = mat('#7a4e2e'), wood2 = mat('#5b3418'), rail = mat('#d8b27a');
+        const into = (g, o, kind) => { g.add(o); if (kind) o.userData.kind = kind; return o; };
+        // sky and street beyond the railing
+        const moon = add(new THREE.TorusGeometry(.8, .22, 8, 32, 4.4), mat('#ffe9a8', '#ffe9a8'), -3.6, 7, -9); moon.rotation.z = 1.4;
+        for (let i = 0; i < 40; i++) add(new THREE.OctahedronGeometry(.06), mat('#fff', '#ffe9a8'), -11 + (i * 7.3) % 22, 3.5 + (i * 3.7) % 7, -9.5);
+        for (let i = 0; i < 15; i++) { const x = -12 + i * 1.7, t = 3 + (i * 7 % 5) * .7; add(B(1.5, t + 4, .6), mat(i % 2 ? '#2b2f52' : '#343a60'), x, t / 2 - 2, -8); for (let k = 0; k < 8; k++) if ((i + k) % 3) add(B(.24, .3, .05), mat('#f3d9a0', '#c99a4a'), x - .35 + (k % 3) * .35, t - .5 - Math.floor(k / 3) * .6, -7.68); }
+        const mx = add(C(.22, .3, 5, 10), mat('#3f456b'), 5, 2, -8.5); mx.position.y = 2.4; add(new THREE.ConeGeometry(.34, .9, 10), mat('#c9a35a', '#5a4418'), 5, 5.3, -8.5);
+        // balcony floor tiles and the far railing
+        for (let i = -6; i <= 6; i++) for (let k = 0; k < 5; k++) add(B(.98, .2, .98), mat((i + k) % 2 ? '#a9755a' : '#c39274'), i, -.1, -1.8 + k);
+        for (let i = -17; i <= 17; i++) add(C(.06, .06, 1.35, 8), rail, i * .32, .68, -2.2);
+        add(B(11.4, .18, .34), rail, 0, 1.42, -2.2);
+        // the house: wall around the open door, both leaves swung outwards, indoor floor and rug
+        [-1, 1].forEach(s => {
+          add(B(8, 9, .4), v.wall, s * 6.2, 4.5, 4); add(B(.22, 5.2, .55), wood2, s * 2.2, 2.6, 4);
+          const leaf = new THREE.Group(); leaf.position.set(s * 2.15, 0, 3.8); leaf.rotation.y = s * 1.25; W.add(leaf);
+          const panel = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); leaf.add(o); };
+          panel(B(1.7, 4.9, .12), wood, -s * .85, 2.5, 0); for (let k = 0; k < 3; k++) panel(B(1.25, 1.2, .06), wood2, -s * .85, .95 + k * 1.5, .08);
+          panel(new THREE.SphereGeometry(.08, 10, 10), mat('#d4a53a'), -s * 1.5, 2.3, .16);
+        });
+        add(B(4.6, 4, .4), v.wall, 0, 7.15, 4); add(B(4.6, .22, .55), wood2, 0, 5.15, 4);
+        add(B(22, .2, 9), mat('#6f4a36'), 0, -.14, 8.2); add(B(3.4, .04, 2.6), mat('#8e3f3a'), 0, 0, 6.2); add(B(2.8, .05, 2), mat('#d9b47a'), 0, 0, 6.2); add(B(2.4, .06, 1.6), mat('#3f6f78'), 0, 0, 6.2);
+        // evening sitting: tea, backgammon, a cushioned bench and plants
+        add(C(.7, .7, .08, 28), wood, 1.9, .75, -.3); add(C(.08, .12, .75, 10), wood2, 1.9, .36, -.3); add(B(.7, .06, .5), mat('#d9b47a'), 1.75, .83, -.3); add(C(.09, .07, .22, 14), mat('#a8502a'), 2.35, .9, -.25);
+        add(B(1.9, .45, .9), mat('#8e3f3a'), -2.4, .28, -.5); add(B(1.9, .6, .22), mat('#3f6f78'), -2.4, .78, -.95);
+        [-4.2, -3.6, 3.6, 4.2].forEach((x, i) => { add(C(.26, .18, .45, 14), mat('#b5785a'), x, .22, -1.6); for (let k = 0; k < 8; k++) add(new THREE.SphereGeometry(.17, 8, 8), mat(k % 2 ? '#5f8a68' : '#7ba37c'), x + Math.cos(k * 2.4) * .2, .65 + (k % 3) * .17 + (i % 2) * .12, -1.6 + Math.sin(k * 2.4) * .16); });
+        // decoration chosen by the owner
+        for (let i = 0; i < 19; i++) { const x = -4.5 + i * .5, y = 5.1 + x * x * .02, f = into(v.deco, new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 3), mat(['#c8776a', '#7fa79b', '#d9b47a'][i % 3]))); f.position.set(x, y, -1.6); f.rotation.x = Math.PI; const l = into(v.extra, new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 10), mat('#f3d9a0', '#e8c27a')), 1); l.position.set(x, y, -1.6); }
+        [[-1.5, .42], [-.85, .3]].forEach(j => { into(v.extra, add(new THREE.SphereGeometry(j[1], 16, 16), mat('#b5785a'), j[0], j[1], -1.5), 3); into(v.extra, add(C(j[1] * .35, j[1] * .5, j[1], 12), mat('#b5785a'), j[0], j[1] * 2.1, -1.5), 3); });
+        add(C(.02, .02, 11, 6), mat('#d9c7a0'), 0, 4.7, -1).rotation.z = Math.PI / 2;
+        gifts.slice(0, 12).forEach((g, n) => { const x = ((n % 6) - Math.min(gifts.length, 6) / 2 + .5) * .95, y = n < 6 ? 3.8 : 2.7; add(C(.012, .012, 4.7 - y - .45, 4), mat('#d9c7a0'), x, (4.7 + y + .45) / 2, -1); lantern(g, x, y, -1, 1, m => { m.userData.gift = g; return m; }); });
+        if (gifts.length >= 3) { add(C(.16, .24, 1.4), mat('#222'), .7, .6, -1.4).rotation.z = 1.2; add(new THREE.TorusGeometry(.35, .09, 8, 24), mat('#6b3f1d'), .7, .35, -1.1); }
+        return;
+      }
       if (v.close) {
         const g = gifts[0], keep = m => m; v.deco.visible = false; v.extra.visible = false;
         if (g.mode !== 'iftar') lantern(g, g.mode === 'both' ? -1.1 : 0, 2.4, 1, 2, keep);
@@ -1190,9 +1248,9 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '3.1';
+    const NEWS = '3.2';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ كبّر وصغّر المكان بصباعين، وغيّر اللغة فوراً، ورموز جديدة.</p><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ ادخل البلكونة من باب البيت، وحرّك بصباع واحد، ومسحراتي بأي اسم.</p><p>☆ كبّر وصغّر المكان بصباعين، وغيّر اللغة فوراً، ورموز جديدة.</p><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
         on('langBtn', () => setLang(lang === 'en' ? 'ar' : 'en'));
     themeBtn.addEventListener('click', iconize);
     setLang(lang);
@@ -1248,10 +1306,12 @@ export function renderHtml(meta) {
     // put the vocal call with drum file link here
     const SAHARY_URL = '';
     function sahary() {
-      openSheet('<h3>المسحراتي</h3><p id="shCall"></p><button type="button" class="big" id="shCallSend">ابعتها واتساب</button>');
-      const name = document.getElementById('balconyOwnerTitle').textContent;
-      const call = 'اصحى يا ' + name + ' ووحّد الدايم، رمضان كريم';
-      document.getElementById('shCall').textContent = call;
+      openSheet('<h3>المسحراتي</h3><input id="shSaharyName" maxlength="30" placeholder="اكتب الاسم اللي تحبه" aria-label="الاسم"><p id="shCall"></p><button type="button" class="big" id="shCallSend">ابعتها واتساب</button>');
+      const input = document.getElementById('shSaharyName');
+      input.value = document.getElementById('balconyOwnerTitle').textContent.trim();
+      let call = '';
+      const write = () => { call = 'اصحى يا ' + (input.value.trim() || 'نايم') + ' ووحّد الدايم، رمضان كريم'; document.getElementById('shCall').textContent = call; };
+      input.oninput = write; write();
       if (SAHARY_URL) new Audio(SAHARY_URL).play().catch(() => {});
       on('shCallSend', () => window.open('https://wa.me/?text=' + encodeURIComponent(call + ' ' + pageUrl())));
     }
