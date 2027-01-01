@@ -167,6 +167,7 @@ export function renderHtml(meta) {
     .ic{stroke:url(#gold);fill:var(--lamp);fill-opacity:.2;width:1.45em;height:1.45em;filter:drop-shadow(0 0 3px rgba(224,160,90,.55))}
     .big .ic,.bg-amber-500 .ic,.active .ic,[aria-pressed="true"] .ic{stroke:currentColor;filter:none}
     .stage canvas{touch-action:none;cursor:grab}
+    input,textarea,select{font-size:16px!important}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -305,9 +306,7 @@ export function renderHtml(meta) {
           <button id="openOwnerSettingsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer">
             🔐 إعدادات وحفظ البلكونة
           </button>
-          <a href="/" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-200">
-            + بلكونة جديدة
-          </a>
+          
         </div>
       </div>
 
@@ -733,7 +732,7 @@ export function renderHtml(meta) {
       document.getElementById('pwSaveBtn').onclick = async () => {
         try {
           await api('/api/balconies/' + state.slug + '/password', { method: 'POST', body: JSON.stringify({ password: document.getElementById('pwNew').value }) });
-          showToast('تم حفظ كلمة السر بنجاح ✓');
+          document.activeElement.blur(); showToast('تم حفظ كلمة السر بنجاح ✓');
         } catch (e) { showToast(e.message); }
       };
       document.getElementById('startRecBtn').onclick = async () => {
@@ -837,6 +836,8 @@ export function renderHtml(meta) {
         box.innerHTML = '<div class="stage"></div>';
         const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
         r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95;
+        r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
         box.firstChild.append(r.domElement);
         v = { r: r, cam: new THREE.PerspectiveCamera(48, 1, .1, 100), turn: 0 };
         views.set(box, v);
@@ -878,7 +879,7 @@ export function renderHtml(meta) {
           if (!w) return;
           if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
           if (v.inside) {
-            const z = 11.4 - (v.zoom - 1) * 5.5;
+            const z = 12.8 - (v.zoom - 1) * 6;
             v.cam.position.set(v.turn * 1.5, 3.4, z);
             v.cam.lookAt(-v.turn * 4.5, 2.5 + v.tilt * 6, -1.5);
           } else {
@@ -894,6 +895,11 @@ export function renderHtml(meta) {
       }
       const W = v.world = new THREE.Scene(); v.glow = [];
       const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: e || 0, roughness: .7 });
+      const shade = world => {
+        const sun = new THREE.DirectionalLight('#ffe2b8', .55); sun.position.set(3, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002;
+        Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 9, bottom: -3 }); world.add(sun);
+        world.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
+      };
       const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); W.add(o); return o; };
       const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), C = (a, b, c, s) => new THREE.CylinderGeometry(a, b, c, s || 16);
       v.wall = mat('#46527a'); v.lamp = mat('#e8c27a', '#e8c27a');
@@ -1001,13 +1007,13 @@ export function renderHtml(meta) {
         add(B(11.4, .18, .34), rail, 0, 1.42, -2.2);
         // the house: wall around the open door, both leaves swung outwards, indoor floor and rug
         [-1, 1].forEach(s => {
-          add(B(8, 9, .4), v.wall, s * 6.2, 4.5, 4); add(B(.22, 5.2, .55), wood2, s * 2.2, 2.6, 4);
-          const leaf = new THREE.Group(); leaf.position.set(s * 2.15, 0, 3.8); leaf.rotation.y = s * 1.25; W.add(leaf);
+          add(B(8, 9, .4), v.wall, s * 7.1, 4.5, 4); add(B(.22, 5.5, .55), wood2, s * 3.1, 2.75, 4);
+          const leaf = new THREE.Group(); leaf.position.set(s * 3.05, 0, 3.8); leaf.rotation.y = s * 1.4; W.add(leaf);
           const panel = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); leaf.add(o); };
           panel(B(1.7, 4.9, .12), wood, -s * .85, 2.5, 0); for (let k = 0; k < 3; k++) panel(B(1.25, 1.2, .06), wood2, -s * .85, .95 + k * 1.5, .08);
           panel(new THREE.SphereGeometry(.08, 10, 10), mat('#d4a53a'), -s * 1.5, 2.3, .16);
         });
-        add(B(4.6, 4, .4), v.wall, 0, 7.15, 4); add(B(4.6, .22, .55), wood2, 0, 5.15, 4);
+        add(B(6.4, 4, .4), v.wall, 0, 7.45, 4); add(B(6.4, .22, .55), wood2, 0, 5.45, 4);
         add(B(22, .2, 9), mat('#6f4a36'), 0, -.14, 8.2); add(B(3.4, .04, 2.6), mat('#8e3f3a'), 0, 0, 6.2); add(B(2.8, .05, 2), mat('#d9b47a'), 0, 0, 6.2); add(B(2.4, .06, 1.6), mat('#3f6f78'), 0, 0, 6.2);
         // evening sitting: tea, backgammon, a cushioned bench and plants
         add(C(.7, .7, .08, 28), wood, 1.9, .75, -.3); add(C(.08, .12, .75, 10), wood2, 1.9, .36, -.3); add(B(.7, .06, .5), mat('#d9b47a'), 1.75, .83, -.3); add(C(.09, .07, .22, 14), mat('#a8502a'), 2.35, .9, -.25);
@@ -1017,8 +1023,19 @@ export function renderHtml(meta) {
         for (let i = 0; i < 19; i++) { const x = -4.5 + i * .5, y = 5.1 + x * x * .02, f = into(v.deco, new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 3), mat(['#c8776a', '#7fa79b', '#d9b47a'][i % 3]))); f.position.set(x, y, -1.6); f.rotation.x = Math.PI; const l = into(v.extra, new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 10), mat('#f3d9a0', '#e8c27a')), 1); l.position.set(x, y, -1.6); }
         [[-1.5, .42], [-.85, .3]].forEach(j => { into(v.extra, add(new THREE.SphereGeometry(j[1], 16, 16), mat('#b5785a'), j[0], j[1], -1.5), 3); into(v.extra, add(C(j[1] * .35, j[1] * .5, j[1], 12), mat('#b5785a'), j[0], j[1] * 2.1, -1.5), 3); });
         add(C(.02, .02, 11, 6), mat('#d9c7a0'), 0, 4.7, -1).rotation.z = Math.PI / 2;
+        const grain = (base, line, brick, rx, ry) => {
+          const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d');
+          q.fillStyle = base; q.fillRect(0, 0, 128, 128); q.strokeStyle = line;
+          if (brick) { q.lineWidth = 3; for (let y = 0; y <= 128; y += 16) { q.beginPath(); q.moveTo(0, y); q.lineTo(128, y); q.stroke(); for (let x = (y / 16 % 2) * 16; x < 128; x += 32) { q.beginPath(); q.moveTo(x, y); q.lineTo(x, y + 16); q.stroke(); } } }
+          else for (let i = 0; i < 60; i++) { q.lineWidth = .5 + i % 3; q.globalAlpha = .2 + (i % 4) * .1; q.beginPath(); const x = (i * 37) % 128; q.moveTo(x, 0); q.bezierCurveTo(x + 6, 40, x - 6, 90, x, 128); q.stroke(); }
+          const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+          return t;
+        };
+        [[wood, grain('#8a5a36', '#4a2a14', false, 1, 1)], [wood2, grain('#643a1e', '#2e1808', false, 1, 1)], [rail, grain('#d8b27a', '#9a7040', false, 1, 1)], [v.wall, grain('#ffffff', '#b9b4ae', true, 5, 6)]].forEach(m => { m[0].map = m[1]; if (m[0] !== v.wall) m[0].color.set('#ffffff'); m[0].needsUpdate = true; });
+        [-2.4, 2.4].forEach(x => { const l = new THREE.PointLight('#ffb866', .7, 8); l.position.set(x, 3.6, -.5); W.add(l); });
         gifts.slice(0, 12).forEach((g, n) => { const x = ((n % 6) - Math.min(gifts.length, 6) / 2 + .5) * .95, y = n < 6 ? 3.8 : 2.7; add(C(.012, .012, 4.7 - y - .45, 4), mat('#d9c7a0'), x, (4.7 + y + .45) / 2, -1); lantern(g, x, y, -1, 1, m => { m.userData.gift = g; return m; }); });
         if (gifts.length >= 3) { add(C(.16, .24, 1.4), mat('#222'), .7, .6, -1.4).rotation.z = 1.2; add(new THREE.TorusGeometry(.35, .09, 8, 24), mat('#6b3f1d'), .7, .35, -1.1); }
+        shade(W);
         return;
       }
       if (v.close) {
@@ -1063,6 +1080,7 @@ export function renderHtml(meta) {
           lantern(g, x, y, .4, 1, tag);
         }
       });
+      shade(W);
     }
     function paint(box, w, l) { const v = views.get(box); if (v) { v.wall.color.set((v.table ? ['#5e2f36', '#7a4a38', '#514636', '#5b3a52'] : WALLS)[w]); v.lamp.color.set(LAMPS[l]); v.lamp.emissive.set(LAMPS[l]); } }
     const audioEl = document.getElementById('bgAudio');
@@ -1086,6 +1104,9 @@ export function renderHtml(meta) {
       gift.textContent = iftar ? 'حط حاجة على السفرة' : 'علّقلي فانوس';
       document.getElementById('myStage').after(gift);
       document.getElementById('balconyOwnerTitle').previousElementSibling.textContent = 'فانوسك · ' + (iftar ? 'سفرة الإفطار' : 'بلكونة الفوانيس');
+      const word = iftar ? 'إعدادات وحفظ السفرة' : 'إعدادات وحفظ البلكونة';
+      const sb = document.getElementById('openOwnerSettingsBtn');
+      if (sb.dataset.word !== word) { sb.dataset.word = word; sb.textContent = word; }
       let invite = document.getElementById('inviteBtn');
       if (!invite) { invite = document.createElement('a'); invite.id = 'inviteBtn'; invite.href = '/'; invite.textContent = 'اعمل مكانك إنت كمان'; document.getElementById('balconySection').append(invite); }
       invite.style.display = owner ? 'none' : '';
@@ -1119,6 +1140,8 @@ export function renderHtml(meta) {
       label.textContent = { dWall: 'لون الحيطة', dLamp: 'لون النور', dSound: 'الصوت', dDeco: 'الزينة' }[sel.id];
       bar.append(label, row);
     });
+    const saveBtn = document.getElementById('openOwnerSettingsBtn');
+    saveBtn.className = 'big'; saveBtn.style.marginTop = '14px'; bar.append(saveBtn);
     let timer;
     function save() {
       const v = picked().join(','); state.balcony.design = v;
@@ -1195,7 +1218,7 @@ export function renderHtml(meta) {
     let lang = 'ar'; try { lang = localStorage.getItem('fanousak_lang') === 'en' ? 'en' : 'ar'; } catch {}
     if (lang === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
     function setPath(id, name) { const e = document.querySelector('#' + id + ' svg path'); if (e && e.getAttribute('d') !== PATHS[name]) e.setAttribute('d', PATHS[name]); }
-    const EN = new Map([["دخول لبلكونتي","Log in to my place"],["إزاي؟","How?"],["المظهر","Appearance"],["الجديد","What's new"],["القائمة","Menu"],["فانوسك","Fanousak"],["رمضان في مصر حاجه تانيه","Ramadan in Egypt is something else"],["نفس الشهر في كل مكان، بس في مصر ليه طعم ونور تاني خالص · رمضان في مصر حاجه تانيه والسر في التفاصيل.","The same month everywhere, but in Egypt it has its own flavour and light. The secret is in the details."],["الصبر على الفرحة حلو.. زي انتظار أذان المغرب في أول يوم صيام.","Waiting for joy is sweet, like waiting for the Maghrib call on the first day of fasting."],["معمول بروح مصرية.. وحب للتفاصيل الصغيرة","Made with an Egyptian spirit and love for little details"],["معمول بإيد ابن مصر","Made by a son of Egypt"],["فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري","Fanousak · an Islamic Ramadan project with an Egyptian soul"],["افتح بلكونتك وخلي صحابك","Open your balcony and let friends"],["يعلّقولك فوانيس","hang lanterns for you"],["ابدأ عزومتك وقول لصحابك","Start your iftar invite and tell friends"],["ميدخلوش بإيديهم فاضيه","not to come empty-handed"],["اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك او يحطوا مشروبات واطباق على سفرة فطارك، وكل الدعوات هتفضل مقفولة لحد مدفع مغرب أول يوم رمضان.","Create your own link in a second, no email needed. Friends hang lanterns on your balcony or put drinks and dishes on your iftar table. Messages stay locked until the Maghrib cannon on the first day of Ramadan."],["بلكونة وفوانيس","Balcony and lanterns"],["سفرة الفطار","Iftar table"],["ابدأ بالبلكونة","Start with the balcony"],["ابدأ بالعزومة","Start the invite"],["اكتب اسمك اللي هيظهر لأصحابك...","The name your friends will see..."],["ادخل مكاني","Go to my place"],["عندي مكان، دخّلني","I have a place, log me in"],["ليك مكان واحد. لو عايز تعمل جديد، احذف القديم من «إعدادات».","One place per person. Delete the old one in Settings to make a new one."],["افتح وانشر الرابط","Open and share your link"],["باسمك فقط، وبتاخد صورة ستوري جاهزة ورابط سحري لحفظ بلكونتك على واتساب.","Just your name. You get a story picture and a private link to save on WhatsApp."],["علّقلي فانوس + سفرة","Hang a lantern or set the table"],["الزائر يختار الفانوس والإضاءة والمشروب (كوكتيل/سوبيا/قمر الدين) ويكتب دعوته.","Visitors pick a lantern, light and drink, then write a message."],["المفاجأة وقت المدفع","The surprise comes with the cannon"],["الدعوات لا تُعرض أبداً قبل مغرب أول يوم رمضان بتوقيت القاهرة (تحقق من السيرفر).","Messages are never shown before Maghrib of 1 Ramadan, Cairo time."],["انشر رابط بلكونتك","Share my link"],["إعدادات","Settings"],["محل رمضان","Ramadan shop"],["المسحراتي","Mesaharati"],["ازاي؟","How?"],["علّقلي فانوس","Hang me a lantern"],["حط حاجة على السفرة","Put something on the table"],["اعمل مكانك إنت كمان","Make your own place"],["فانوسك · بلكونة الفوانيس","Fanousak · Lantern balcony"],["فانوسك · سفرة الإفطار","Fanousak · Iftar table"],["الدعوات بتتفتح تلقائي مع مدفع مغرب أول يوم رمضان بتوقيت القاهرة.","Messages open automatically with the Maghrib cannon on 1 Ramadan, Cairo time."],["متبقي على فتح الفوانيس مع مدفع أول يوم رمضان:","Time left until the lanterns open:"],["يوم","Days"],["ساعة","Hours"],["دقيقة","Minutes"],["ثانية","Seconds"],["الهدايا والدعوات (","Gifts and messages ("],["تحديث","Refresh"],["لسه محدش علّق فانوس هنا","No one has hung a lantern yet"],["كن أول واحد يعلّق فانوس أو يشارك الرابط مع أصحابه!","Be the first, or share the link with friends!"],["لون الحيطة","Wall colour"],["لون النور","Light colour"],["الصوت","Sound"],["الزينة","Decoration"],["الأساسي","Classic"],["طوبي","Brick"],["مريمية","Sage"],["موف","Mauve"],["نور دهبي","Gold light"],["أحمر","Red"],["تركواز","Turquoise"],["أبيض","White"],["زينة ورق","Paper bunting"],["فرع نور","String lights"],["زير وقلل","Clay jars"],["من غير زينة","None"],["ابتهال (قريباً)","Ibtihal (soon)"],["أناشيد (قريباً)","Anasheed (soon)"],["تلاوة هادئة (قريباً)","Quran recitation (soon)"],["بدون صوت","No sound"],["اتحفظ ✓","Saved ✓"],["اختار نوع الهدية:","Choose the gift:"],["شكل الفانوس:","Lantern shape:"],["صاج ملوّن","Painted tin"],["خشب أرابيسك","Arabesque wood"],["هلال","Crescent"],["صاج قديم بشمعة","Old tin with candle"],["لون الإضاءة:","Light colour:"],["ذهبي دافئ","Warm gold"],["أخضر زمردي","Emerald"],["أزرق نيلي","Indigo"],["أحمر خيامية","Khayamiya red"],["مشروب على السفرة:","Drink:"],["كوكتيل مصري","Egyptian cocktail"],["عصير كوكتيل مصري","Egyptian cocktail"],["سوبيا","Sobia"],["قمر الدين","Qamar al-din"],["تمر هندي","Tamarind"],["كركديه","Hibiscus"],["عرقسوس","Liquorice"],["طبق حلو:","Dish:"],["كنافة","Kunafa"],["قطايف","Qatayef"],["محشي","Mahshi"],["بط","Duck"],["رقاق باللحمة","Meat roqaq"],["بسبوسة","Basbousa"],["بقلاوة","Baklava"],["خشاف وبلح","Khoshaf and dates"],["اسمك","Your name"],["اكتب دعوتك أو تهنئتك الرمضانية...","Write your Ramadan greeting..."],["علّق الهدية دلوقتي","Send the gift"],["تم تعليق فانوسك بنجاح","Your gift is up"],["إغلاق","Close"],["مشاركة","Share"],["نسخ الرابط","Copy link"],["حفظ الصورة","Save picture"],["الرابط اتنسخ","Link copied"],["بلكونتك","Your place"],["احفظ الاسم","Save name"],["احفظها في واتسابك","Save to my WhatsApp"],["خروج من الجهاز","Log out of this device"],["حذف البلكونة وكل الفوانيس","Delete place and all gifts"],["اضغط تاني للتأكيد، مفيش رجوع","Tap again to confirm, no undo"],["أماكنك","Your places"],["ابعتها واتساب","Send on WhatsApp"],["ادخل لبلكونتك","Log in"],["الصق رابط مكانك هنا","Paste your link here"],["كلمة السر أو الرمز الاحتياطي (FNS-...)","Password or backup code (FNS-...)"],["دخول","Log in"],["إزاي فانوسك شغال؟","How does Fanousak work?"],["١. افتح بلكونتك:","1. Open your balcony:"],["باسمك فقط من غير إيميل أو تسجيل معقّد.","Just your name, no email or sign-up."],["٢. علّقلي فانوس:","2. Hang a lantern:"],["صحابك يختاروا فانوس للبلكونة او مشروب وطبق مصري اصيل تفطر بيهم على سفرة الفطار، ويكتبوا رسالة او دعوة.","Friends pick a lantern for your balcony, or an Egyptian drink and dish for your table, and write a message."],["٣. لحظة المدفع:","3. The cannon moment:"],["السيرفر بيخفي الرسائل تلقائياً لحد مغرب أول يوم رمضان بتوقيت القاهرة.","The server hides messages until Maghrib of 1 Ramadan, Cairo time."],["بلاغ","Report"],["حذف","Delete"],["الرمز الاحتياطي (يظهر مرة واحدة)","Backup code (shown once)"],["احتفظ بالرمز الاحتياطي أو ابعته لنفسك على واتساب عشان تقدر تدخل من أي موبايل:","Keep this code or send it to yourself so you can log in from any phone:"],["احفظ الرابط السري في واتسابي","Save the private link to my WhatsApp"],["ادخل بلكونتي دلوقتي ←","Go to my place →"],["مبروك! بلكونتك جاهزة","Your place is ready"],["اكتب اسمك الأول","Write your name first"]]);
+    const EN = new Map([["دخول لبلكونتي","Log in to my place"],["إعدادات وحفظ البلكونة","Settings and save"],["إعدادات وحفظ السفرة","Settings and save"],["إزاي؟","How?"],["المظهر","Appearance"],["الجديد","What's new"],["القائمة","Menu"],["فانوسك","Fanousak"],["رمضان في مصر حاجه تانيه","Ramadan in Egypt is something else"],["نفس الشهر في كل مكان، بس في مصر ليه طعم ونور تاني خالص · رمضان في مصر حاجه تانيه والسر في التفاصيل.","The same month everywhere, but in Egypt it has its own flavour and light. The secret is in the details."],["الصبر على الفرحة حلو.. زي انتظار أذان المغرب في أول يوم صيام.","Waiting for joy is sweet, like waiting for the Maghrib call on the first day of fasting."],["معمول بروح مصرية.. وحب للتفاصيل الصغيرة","Made with an Egyptian spirit and love for little details"],["معمول بإيد ابن مصر","Made by a son of Egypt"],["فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري","Fanousak · an Islamic Ramadan project with an Egyptian soul"],["افتح بلكونتك وخلي صحابك","Open your balcony and let friends"],["يعلّقولك فوانيس","hang lanterns for you"],["ابدأ عزومتك وقول لصحابك","Start your iftar invite and tell friends"],["ميدخلوش بإيديهم فاضيه","not to come empty-handed"],["اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك او يحطوا مشروبات واطباق على سفرة فطارك، وكل الدعوات هتفضل مقفولة لحد مدفع مغرب أول يوم رمضان.","Create your own link in a second, no email needed. Friends hang lanterns on your balcony or put drinks and dishes on your iftar table. Messages stay locked until the Maghrib cannon on the first day of Ramadan."],["بلكونة وفوانيس","Balcony and lanterns"],["سفرة الفطار","Iftar table"],["ابدأ بالبلكونة","Start with the balcony"],["ابدأ بالعزومة","Start the invite"],["اكتب اسمك اللي هيظهر لأصحابك...","The name your friends will see..."],["ادخل مكاني","Go to my place"],["عندي مكان، دخّلني","I have a place, log me in"],["ليك مكان واحد. لو عايز تعمل جديد، احذف القديم من «إعدادات».","One place per person. Delete the old one in Settings to make a new one."],["افتح وانشر الرابط","Open and share your link"],["باسمك فقط، وبتاخد صورة ستوري جاهزة ورابط سحري لحفظ بلكونتك على واتساب.","Just your name. You get a story picture and a private link to save on WhatsApp."],["علّقلي فانوس + سفرة","Hang a lantern or set the table"],["الزائر يختار الفانوس والإضاءة والمشروب (كوكتيل/سوبيا/قمر الدين) ويكتب دعوته.","Visitors pick a lantern, light and drink, then write a message."],["المفاجأة وقت المدفع","The surprise comes with the cannon"],["الدعوات لا تُعرض أبداً قبل مغرب أول يوم رمضان بتوقيت القاهرة (تحقق من السيرفر).","Messages are never shown before Maghrib of 1 Ramadan, Cairo time."],["انشر رابط بلكونتك","Share my link"],["إعدادات","Settings"],["محل رمضان","Ramadan shop"],["المسحراتي","Mesaharati"],["ازاي؟","How?"],["علّقلي فانوس","Hang me a lantern"],["حط حاجة على السفرة","Put something on the table"],["اعمل مكانك إنت كمان","Make your own place"],["فانوسك · بلكونة الفوانيس","Fanousak · Lantern balcony"],["فانوسك · سفرة الإفطار","Fanousak · Iftar table"],["الدعوات بتتفتح تلقائي مع مدفع مغرب أول يوم رمضان بتوقيت القاهرة.","Messages open automatically with the Maghrib cannon on 1 Ramadan, Cairo time."],["متبقي على فتح الفوانيس مع مدفع أول يوم رمضان:","Time left until the lanterns open:"],["يوم","Days"],["ساعة","Hours"],["دقيقة","Minutes"],["ثانية","Seconds"],["الهدايا والدعوات (","Gifts and messages ("],["تحديث","Refresh"],["لسه محدش علّق فانوس هنا","No one has hung a lantern yet"],["كن أول واحد يعلّق فانوس أو يشارك الرابط مع أصحابه!","Be the first, or share the link with friends!"],["لون الحيطة","Wall colour"],["لون النور","Light colour"],["الصوت","Sound"],["الزينة","Decoration"],["الأساسي","Classic"],["طوبي","Brick"],["مريمية","Sage"],["موف","Mauve"],["نور دهبي","Gold light"],["أحمر","Red"],["تركواز","Turquoise"],["أبيض","White"],["زينة ورق","Paper bunting"],["فرع نور","String lights"],["زير وقلل","Clay jars"],["من غير زينة","None"],["ابتهال (قريباً)","Ibtihal (soon)"],["أناشيد (قريباً)","Anasheed (soon)"],["تلاوة هادئة (قريباً)","Quran recitation (soon)"],["بدون صوت","No sound"],["اتحفظ ✓","Saved ✓"],["اختار نوع الهدية:","Choose the gift:"],["شكل الفانوس:","Lantern shape:"],["صاج ملوّن","Painted tin"],["خشب أرابيسك","Arabesque wood"],["هلال","Crescent"],["صاج قديم بشمعة","Old tin with candle"],["لون الإضاءة:","Light colour:"],["ذهبي دافئ","Warm gold"],["أخضر زمردي","Emerald"],["أزرق نيلي","Indigo"],["أحمر خيامية","Khayamiya red"],["مشروب على السفرة:","Drink:"],["كوكتيل مصري","Egyptian cocktail"],["عصير كوكتيل مصري","Egyptian cocktail"],["سوبيا","Sobia"],["قمر الدين","Qamar al-din"],["تمر هندي","Tamarind"],["كركديه","Hibiscus"],["عرقسوس","Liquorice"],["طبق حلو:","Dish:"],["كنافة","Kunafa"],["قطايف","Qatayef"],["محشي","Mahshi"],["بط","Duck"],["رقاق باللحمة","Meat roqaq"],["بسبوسة","Basbousa"],["بقلاوة","Baklava"],["خشاف وبلح","Khoshaf and dates"],["اسمك","Your name"],["اكتب دعوتك أو تهنئتك الرمضانية...","Write your Ramadan greeting..."],["علّق الهدية دلوقتي","Send the gift"],["تم تعليق فانوسك بنجاح","Your gift is up"],["إغلاق","Close"],["مشاركة","Share"],["نسخ الرابط","Copy link"],["حفظ الصورة","Save picture"],["الرابط اتنسخ","Link copied"],["بلكونتك","Your place"],["احفظ الاسم","Save name"],["احفظها في واتسابك","Save to my WhatsApp"],["خروج من الجهاز","Log out of this device"],["حذف البلكونة وكل الفوانيس","Delete place and all gifts"],["اضغط تاني للتأكيد، مفيش رجوع","Tap again to confirm, no undo"],["أماكنك","Your places"],["ابعتها واتساب","Send on WhatsApp"],["ادخل لبلكونتك","Log in"],["الصق رابط مكانك هنا","Paste your link here"],["كلمة السر أو الرمز الاحتياطي (FNS-...)","Password or backup code (FNS-...)"],["دخول","Log in"],["إزاي فانوسك شغال؟","How does Fanousak work?"],["١. افتح بلكونتك:","1. Open your balcony:"],["باسمك فقط من غير إيميل أو تسجيل معقّد.","Just your name, no email or sign-up."],["٢. علّقلي فانوس:","2. Hang a lantern:"],["صحابك يختاروا فانوس للبلكونة او مشروب وطبق مصري اصيل تفطر بيهم على سفرة الفطار، ويكتبوا رسالة او دعوة.","Friends pick a lantern for your balcony, or an Egyptian drink and dish for your table, and write a message."],["٣. لحظة المدفع:","3. The cannon moment:"],["السيرفر بيخفي الرسائل تلقائياً لحد مغرب أول يوم رمضان بتوقيت القاهرة.","The server hides messages until Maghrib of 1 Ramadan, Cairo time."],["بلاغ","Report"],["حذف","Delete"],["الرمز الاحتياطي (يظهر مرة واحدة)","Backup code (shown once)"],["احتفظ بالرمز الاحتياطي أو ابعته لنفسك على واتساب عشان تقدر تدخل من أي موبايل:","Keep this code or send it to yourself so you can log in from any phone:"],["احفظ الرابط السري في واتسابي","Save the private link to my WhatsApp"],["ادخل بلكونتي دلوقتي ←","Go to my place →"],["مبروك! بلكونتك جاهزة","Your place is ready"],["اكتب اسمك الأول","Write your name first"]]);
     const bare = s => EMOJI.reduce((a, e) => a.split(e).join(''), s).trim();
     function english() {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
@@ -1248,9 +1271,9 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '3.2';
+    const NEWS = '3.3';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ ادخل البلكونة من باب البيت، وحرّك بصباع واحد، ومسحراتي بأي اسم.</p><p>☆ كبّر وصغّر المكان بصباعين، وغيّر اللغة فوراً، ورموز جديدة.</p><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ باب بلكونة أوسع، ومجسمات بظلال وخامات أقرب للحقيقة.</p><p>☆ ادخل البلكونة من باب البيت، وحرّك بصباع واحد، ومسحراتي بأي اسم.</p><p>☆ كبّر وصغّر المكان بصباعين، وغيّر اللغة فوراً، ورموز جديدة.</p><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
         on('langBtn', () => setLang(lang === 'en' ? 'ar' : 'en'));
     themeBtn.addEventListener('click', iconize);
     setLang(lang);
