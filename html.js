@@ -163,6 +163,10 @@ export function renderHtml(meta) {
     @keyframes bm{from{transform:scale(.2);opacity:0}}
     .patience{font-size:13px;color:var(--lamp-ink);text-align:center;margin-top:10px}
     html[dir="ltr"] body, html[dir="ltr"] .text-right{text-align:left}
+    :root{--gold1:#ffe3a3;--gold2:#e08a5f} :root[data-theme="light"]{--gold1:#a8641c;--gold2:#8e3f3a}
+    .ic{stroke:url(#gold);fill:var(--lamp);fill-opacity:.2;width:1.45em;height:1.45em;filter:drop-shadow(0 0 3px rgba(224,160,90,.55))}
+    .big .ic,.bg-amber-500 .ic,.active .ic,[aria-pressed="true"] .ic{stroke:currentColor;filter:none}
+    .stage canvas{touch-action:pan-y}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -812,7 +816,6 @@ export function renderHtml(meta) {
       document.documentElement.setAttribute('data-theme', t);
       document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f2f0ea' : '#0a0e1c';
       themeBtn.setAttribute('aria-pressed', String(t === 'light'));
-      themeBtn.textContent = t === 'light' ? '🌙' : '☀️';
       if (save) { try { localStorage.setItem('fanousak_theme', t); } catch {} }
     }
     function flipTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true); }
@@ -848,12 +851,21 @@ export function renderHtml(meta) {
           showToast(g.locked || !g.message ? 'رسالة ' + g.senderName + ' مقفولة لحد المدفع 🔒' : g.senderName + ': ' + g.message);
         };
         r.domElement.onpointermove = e => { v.turn = (e.offsetX / r.domElement.clientWidth - .5) * .3; };
+        v.zoom = 1;
+        let start = 0, base = 1;
+        const span = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        const zoomTo = z => { v.zoom = Math.min(2.4, Math.max(.7, z)); };
+        r.domElement.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); start = span(e); base = v.zoom; } }, { passive: false });
+        r.domElement.addEventListener('touchmove', e => { if (e.touches.length === 2 && start) { e.preventDefault(); zoomTo(base * span(e) / start); } }, { passive: false });
+        r.domElement.addEventListener('touchend', () => { start = 0; });
+        r.domElement.addEventListener('gesturestart', e => e.preventDefault());
+        r.domElement.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoomTo(v.zoom - e.deltaY / 100); } }, { passive: false });
         const loop = t => {
           requestAnimationFrame(loop);
           const w = box.firstChild.clientWidth, hh = box.firstChild.clientHeight;
           if (!w) return;
           if (v.w !== w) { v.w = w; r.setSize(w, hh, false); v.cam.aspect = w / hh; v.cam.updateProjectionMatrix(); }
-          const far = v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect); v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : v.table ? 5.4 : 3.6, Math.cos(v.turn) * far);
+          const far = (v.close ? 6 : 11 * Math.max(1, 1.1 / v.cam.aspect)) / v.zoom; v.cam.position.set(Math.sin(v.turn) * far, v.close ? 2.6 : v.table ? 5.4 : 3.6, Math.cos(v.turn) * far);
           v.cam.lookAt(0, v.close ? 2.1 : 2.2, 0);
           v.glow.forEach((m, n) => m.emissiveIntensity = .75 + Math.sin(t / 400 + n) * .2);
           r.render(v.world, v.cam);
@@ -1107,10 +1119,19 @@ export function renderHtml(meta) {
       shop: 'M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M10 20v-6h4v6', help: 'M9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', menu: 'M4 6h16M4 12h16M4 18h16', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2',
       sound: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6', key: 'M8 11a4 4 0 100 8 4 4 0 000-8M11 12l8-8M16 7l3 3', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', save: 'M12 3v12M7 10l5 5 5-5M5 21h14', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
       cup: 'M7 5h10l-2 15H9zM8 10h8M14 5l2-3', chat: 'M4 5h16v11H9l-5 4z', close: 'M6 6l12 12M18 6L6 18', moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', spark: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z' };
-    const WORDS = [['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['عزومة','cup'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
+    Object.assign(PATHS, { globe: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', palette: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-2 2-2h3c2 0 3-1 3-3 0-6-4-10-9-10M7 11h.01M10 7h.01M15 7h.01', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11', flags: 'M2 5q10 5 20 0M5 6l2 6 2-5M11 8l1 6 2-6M17 7l1 6 2-7', pot: 'M9 3h6M10 3v3c-7 3-6 14 0 15h4c6-1 7-12 0-15V3', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-6 0-4-6 0 0M12 7c6 0 4-6 0 0', plate: 'M12 4a8 8 0 100 16 8 8 0 000-16M12 8a4 4 0 100 8 4 4 0 000-8', clock: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l4 2', star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' });
+    const WORDS = [['لون الحيطة','palette'],['لون النور','bulb'],['لون الإضاءة','bulb'],['شكل الفانوس','lantern'],['نوع الهدية','gift'],['مشروب','cup'],['طبق','plate'],['الزينة','flags'],['زينة','flags'],['فرع نور','bulb'],['زير','pot'],['ابتهال','sound'],['أناشيد','sound'],['تلاوة','sound'],['الصبر','clock'],['معمول','star'],['المسحراتي','moon'],['علّق الهدية','gift'],['حاجة على','gift'],['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['عزومة','cup'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
     const EMOJI = ['☀️','🌙','🔊','🔇','🏮','✨','🥤','🔒','🎁','🎉','⏳','🎆','🌴','🍯','🍮','🥟','🍹','☪','✓','×','📤','📥','🔑','💬','🗑️','🚩','📋','⚙️','❓','📸','🤲','🔗','💾','🔈','🔉','️'];
     const icon = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATHS[n] + '"/></svg>';
-    const LABELS = { themeToggleBtn: 'المظهر' };
+    const LABELS = {};
+    function themeLabel() {
+      const light = document.documentElement.getAttribute('data-theme') === 'light', key = light + lang;
+      if (themeBtn.dataset.state === key && themeBtn.querySelector('svg')) return;
+      themeBtn.dataset.state = key;
+      const word = lang === 'en' ? (light ? 'Light' : 'Dark') : (light ? 'فاتح' : 'داكن');
+      themeBtn.innerHTML = icon(light ? 'sunny' : 'moon') + word;
+      themeBtn.setAttribute('aria-label', word); themeBtn.title = word;
+    }
     PATHS.mute = 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6';
     PATHS.sunny = 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19';
     let lang = 'ar'; try { lang = localStorage.getItem('fanousak_lang') === 'en' ? 'en' : 'ar'; } catch {}
@@ -1126,12 +1147,25 @@ export function renderHtml(meta) {
         let v = EN.get(k);
         if (!v && k.includes('لما يوصلك')) v = 'Get 3 gifts and the Iftar cannon appears in your place';
         if (!v && k.includes('مدفع الإفطار ظهر')) v = 'The Iftar cannon is in your place';
-        if (v) t.nodeValue = v;
+        if (v) { t._ar = t.nodeValue; t._en = v; t.nodeValue = v; }
       }
-      document.querySelectorAll('[placeholder]').forEach(e => { const v = EN.get(bare(e.placeholder)); if (v) e.placeholder = v; });
+      document.querySelectorAll('[placeholder]').forEach(e => { const v = EN.get(bare(e.placeholder)); if (v) { e.dataset.ar = e.placeholder; e.placeholder = v; } });
+    }
+    function arabic() {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
+      while ((t = walk.nextNode())) if (t._ar !== undefined && t.nodeValue === t._en) t.nodeValue = t._ar;
+      document.querySelectorAll('[data-ar]').forEach(e => { e.placeholder = e.dataset.ar; });
+    }
+    function setLang(next) {
+      lang = next; try { localStorage.setItem('fanousak_lang', lang); } catch {}
+      document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      document.getElementById('langBtn').innerHTML = icon('globe') + (lang === 'en' ? 'عربي' : 'English');
+      if (lang === 'ar') arabic();
+      iconize();
     }
     function iconize() {
-      document.querySelectorAll('button, a, h1, h2, h3, #goalText, #cdStatus, header div').forEach(el => {
+      themeLabel();
+      document.querySelectorAll('button, a, h1, h2, h3, label, .chiplabel, .patience, footer, #goalText, #cdStatus, header div').forEach(el => {
         if (el.closest('header') && el.matches('div, h1, a')) return;
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t, had = '';
         while ((t = walk.nextNode())) { let s = t.nodeValue; EMOJI.forEach(e => { if (s.includes(e)) { had += e; s = s.split(e).join(''); } }); if (s !== t.nodeValue) t.nodeValue = s; }
@@ -1141,11 +1175,11 @@ export function renderHtml(meta) {
         const name = hit ? hit[1] : had.includes('×') ? 'close' : had.includes('🏮') ? 'lantern' : el.matches('h1, h2, h3') && text.trim() ? 'spark' : '';
         if (name) el.insertAdjacentHTML('afterbegin', icon(name));
       });
-      setPath('themeToggleBtn', document.documentElement.getAttribute('data-theme') === 'light' ? 'sunny' : 'moon');
       if (!audioBtn.querySelector('svg.ic')) audioBtn.insertAdjacentHTML('afterbegin', icon('mute'));
       setPath('audioToggleBtn', state.audioOn ? 'sound' : 'mute');
       if (lang === 'en') english();
     }
+    document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" style="stop-color:var(--gold1)"/><stop offset="1" style="stop-color:var(--gold2)"/></linearGradient></svg>');
     // header: only "news" and "menu"
     const audioBtn = document.getElementById('audioToggleBtn'), tools = audioBtn.parentElement;
     const panel = document.createElement('div'); panel.id = 'menuPanel'; panel.hidden = true;
@@ -1156,13 +1190,12 @@ export function renderHtml(meta) {
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '3.0';
+    const NEWS = '3.1';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
-    document.getElementById('langBtn').textContent = lang === 'en' ? 'عربي' : 'English';
-    on('langBtn', () => { try { localStorage.setItem('fanousak_lang', lang === 'en' ? 'ar' : 'en'); } catch {} location.reload(); });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ كبّر وصغّر المكان بصباعين، وغيّر اللغة فوراً، ورموز جديدة.</p><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+        on('langBtn', () => setLang(lang === 'en' ? 'ar' : 'en'));
     themeBtn.addEventListener('click', iconize);
-    iconize();
+    setLang(lang);
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
     // home: preview both themes, then create; saved places open with one tap
