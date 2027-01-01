@@ -161,6 +161,8 @@ export function renderHtml(meta) {
     .soon{transform:scale(1.08);box-shadow:0 0 24px var(--lamp)!important;transition:transform .4s}
     .boom{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:28px;font-weight:900;color:#231708;background:var(--lamp);animation:bm .5s ease-out}
     @keyframes bm{from{transform:scale(.2);opacity:0}}
+    .patience{font-size:13px;color:var(--lamp-ink);text-align:center;margin-top:10px}
+    html[dir="ltr"] body, html[dir="ltr"] .text-right{text-align:left}
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -198,7 +200,7 @@ export function renderHtml(meta) {
       <div id="demoStage"></div>
       <div class="rounded-3xl p-6 sm:p-10 scene-balcony border border-amber-400/30 shadow-2xl text-center space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
-          رمضان كريم · متوافق مع الضوابط الشرعية (بدون موسيقى)
+          نفس الشهر في كل مكان، بس في مصر ليه طعم ونور تاني خالص · رمضان في مصر حاجه تانيه والسر في التفاصيل.
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
           افتح بلكونتك وخلي صحابك<br /><span class="text-amber-400">يعلّقولك فوانيس</span> ✨
@@ -322,7 +324,7 @@ export function renderHtml(meta) {
   </main>
 
   <footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-[11px] text-slate-400">
-    فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري
+    فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري<br />معمول بروح مصرية.. وحب للتفاصيل الصغيرة<br />معمول بإيد ابن مصر
   </footer>
 
   <!-- Modal -->
@@ -681,7 +683,7 @@ export function renderHtml(meta) {
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <button id="mDownloadStory" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer">حفظ صورة الستوري (PNG)</button>
-          <a href="https://wa.me/?text=\${encodeURIComponent('علّقلي فانوس في بلكونتي وسيبلي دعوة حلوة تتفتح مع مدفع أول يوم رمضان ✨\\n' + shareUrl)}" target="_blank" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs text-center">مشاركة واتساب</a>
+          <a href="https://wa.me/?text=\${encodeURIComponent('بلكونتي ناقصها فانوسك.. سيبلي دعوة حلوة تتفتح مع المدفع\\n' + shareUrl)}" target="_blank" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs text-center">مشاركة واتساب</a>
         </div>\`);
       document.getElementById('mCopyUrl').onclick = () => copyText(shareUrl, 'تم نسخ الرابط!');
       document.getElementById('mDownloadStory').onclick = () => downloadStory(state.balcony.ownerName, shareUrl);
@@ -1068,11 +1070,21 @@ export function renderHtml(meta) {
     const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
     const pageUrl = () => location.origin + '/h/' + state.slug;
     on('shareBtn', () => {
-      const c = document.querySelector('#myStage canvas'), img = c ? c.toDataURL('image/png') : '';
+      const c = document.querySelector('#myStage canvas');
+      const iftar = state.balcony && state.balcony.scenePref === 'iftar';
+      const line1 = iftar ? 'سفرتي ناقصها طبقك..' : 'بلكونتي ناقصها فانوسك..', line2 = 'سيبلي دعوة حلوة تتفتح مع المدفع';
+      const card = document.createElement('canvas'); card.width = 720; card.height = 1280;
+      const x = card.getContext('2d'); x.fillStyle = '#1c1e26'; x.fillRect(0, 0, 720, 1280);
+      if (c) { const k = Math.max(720 / c.width, 820 / c.height), sw = 720 / k, sh = 820 / k; x.drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, 0, 0, 720, 820); }
+      x.textAlign = 'center'; x.direction = 'rtl';
+      x.fillStyle = '#e6c28f'; x.font = 'bold 68px Cairo, Arial'; x.fillText(iftar ? 'حط حاجة على سفرتي' : 'علّقلي فانوس', 360, 930);
+      x.fillStyle = '#f1ede6'; x.font = 'bold 38px Cairo, Arial'; x.fillText(line1, 360, 1020); x.fillText(line2, 360, 1080);
+      x.font = '24px monospace'; x.direction = 'ltr'; x.fillText(pageUrl().split('//')[1], 360, 1190);
+      const img = card.toDataURL('image/png');
       openSheet('<h3>انشر رابط بلكونتك</h3><img id="shImg" alt="صورة مكانك"><button type="button" class="big" id="shGo">مشاركة</button><button type="button" class="row" id="shCopy">نسخ الرابط</button><a class="row" id="shSave" download="fanousak.png">حفظ الصورة</a>');
       document.getElementById('shImg').src = img; document.getElementById('shSave').href = img;
       on('shCopy', () => navigator.clipboard.writeText(pageUrl()).then(() => showToast('الرابط اتنسخ')));
-      on('shGo', () => { const text = 'علّقلي فانوس 🌙 ' + pageUrl(); if (navigator.share) navigator.share({ text: text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text)); });
+      on('shGo', () => { const text = line1 + ' ' + line2 + ' 🌙 ' + pageUrl(); if (navigator.share) navigator.share({ text: text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text)); });
     });
     on('setBtn', () => {
       if (!state.balcony || !state.balcony.isOwner) return showToast('الإعدادات لصاحب البلكونة بس');
@@ -1098,31 +1110,58 @@ export function renderHtml(meta) {
     const WORDS = [['القائمة','menu'],['الجديد','bell'],['ازاي','help'],['إزاي','help'],['إعدادات','gear'],['عزومة','cup'],['محل','shop'],['مشاركة','share'],['انشر','share'],['واتساب','chat'],['نسخ','copy'],['صورة','save'],['خروج','out'],['حذف','trash'],['دخول','key'],['الصوت','sound'],['المظهر','sun'],['سفرة','cup'],['إغلاق','close'],['ليلي','moon'],['مقفول','lock'],['فانوس','lantern'],['بلكون','lantern'],['احفظ','save']];
     const EMOJI = ['☀️','🌙','🔊','🔇','🏮','✨','🥤','🔒','🎁','🎉','⏳','🎆','🌴','🍯','🍮','🥟','🍹','☪','✓','×','📤','📥','🔑','💬','🗑️','🚩','📋','⚙️','❓','📸','🤲','🔗','💾','🔈','🔉','️'];
     const icon = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATHS[n] + '"/></svg>';
-    const LABELS = { themeToggleBtn: 'المظهر', audioToggleBtn: 'الصوت' };
+    const LABELS = { themeToggleBtn: 'المظهر' };
+    PATHS.mute = 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6';
+    PATHS.sunny = 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19';
+    let lang = 'ar'; try { lang = localStorage.getItem('fanousak_lang') === 'en' ? 'en' : 'ar'; } catch {}
+    if (lang === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+    function setPath(id, name) { const e = document.querySelector('#' + id + ' svg path'); if (e && e.getAttribute('d') !== PATHS[name]) e.setAttribute('d', PATHS[name]); }
+    const EN = new Map([["دخول لبلكونتي","Log in to my place"],["إزاي؟","How?"],["المظهر","Appearance"],["الجديد","What's new"],["القائمة","Menu"],["فانوسك","Fanousak"],["رمضان في مصر حاجه تانيه","Ramadan in Egypt is something else"],["نفس الشهر في كل مكان، بس في مصر ليه طعم ونور تاني خالص · رمضان في مصر حاجه تانيه والسر في التفاصيل.","The same month everywhere, but in Egypt it has its own flavour and light. The secret is in the details."],["الصبر على الفرحة حلو.. زي انتظار أذان المغرب في أول يوم صيام.","Waiting for joy is sweet, like waiting for the Maghrib call on the first day of fasting."],["معمول بروح مصرية.. وحب للتفاصيل الصغيرة","Made with an Egyptian spirit and love for little details"],["معمول بإيد ابن مصر","Made by a son of Egypt"],["فانوسك · مشروع رمضاني إسلامي بروح وطابع مصري","Fanousak · an Islamic Ramadan project with an Egyptian soul"],["افتح بلكونتك وخلي صحابك","Open your balcony and let friends"],["يعلّقولك فوانيس","hang lanterns for you"],["ابدأ عزومتك وقول لصحابك","Start your iftar invite and tell friends"],["ميدخلوش بإيديهم فاضيه","not to come empty-handed"],["اعمل رابط خاص بيك باسمك في ثانية من غير تسجيل إيميل. صحابك هيعلّقوا فوانيس في بلكونتك او يحطوا مشروبات واطباق على سفرة فطارك، وكل الدعوات هتفضل مقفولة لحد مدفع مغرب أول يوم رمضان.","Create your own link in a second, no email needed. Friends hang lanterns on your balcony or put drinks and dishes on your iftar table. Messages stay locked until the Maghrib cannon on the first day of Ramadan."],["بلكونة وفوانيس","Balcony and lanterns"],["سفرة الفطار","Iftar table"],["ابدأ بالبلكونة","Start with the balcony"],["ابدأ بالعزومة","Start the invite"],["اكتب اسمك اللي هيظهر لأصحابك...","The name your friends will see..."],["ادخل مكاني","Go to my place"],["عندي مكان، دخّلني","I have a place, log me in"],["ليك مكان واحد. لو عايز تعمل جديد، احذف القديم من «إعدادات».","One place per person. Delete the old one in Settings to make a new one."],["افتح وانشر الرابط","Open and share your link"],["باسمك فقط، وبتاخد صورة ستوري جاهزة ورابط سحري لحفظ بلكونتك على واتساب.","Just your name. You get a story picture and a private link to save on WhatsApp."],["علّقلي فانوس + سفرة","Hang a lantern or set the table"],["الزائر يختار الفانوس والإضاءة والمشروب (كوكتيل/سوبيا/قمر الدين) ويكتب دعوته.","Visitors pick a lantern, light and drink, then write a message."],["المفاجأة وقت المدفع","The surprise comes with the cannon"],["الدعوات لا تُعرض أبداً قبل مغرب أول يوم رمضان بتوقيت القاهرة (تحقق من السيرفر).","Messages are never shown before Maghrib of 1 Ramadan, Cairo time."],["انشر رابط بلكونتك","Share my link"],["إعدادات","Settings"],["محل رمضان","Ramadan shop"],["المسحراتي","Mesaharati"],["ازاي؟","How?"],["علّقلي فانوس","Hang me a lantern"],["حط حاجة على السفرة","Put something on the table"],["اعمل مكانك إنت كمان","Make your own place"],["فانوسك · بلكونة الفوانيس","Fanousak · Lantern balcony"],["فانوسك · سفرة الإفطار","Fanousak · Iftar table"],["الدعوات بتتفتح تلقائي مع مدفع مغرب أول يوم رمضان بتوقيت القاهرة.","Messages open automatically with the Maghrib cannon on 1 Ramadan, Cairo time."],["متبقي على فتح الفوانيس مع مدفع أول يوم رمضان:","Time left until the lanterns open:"],["يوم","Days"],["ساعة","Hours"],["دقيقة","Minutes"],["ثانية","Seconds"],["الهدايا والدعوات (","Gifts and messages ("],["تحديث","Refresh"],["لسه محدش علّق فانوس هنا","No one has hung a lantern yet"],["كن أول واحد يعلّق فانوس أو يشارك الرابط مع أصحابه!","Be the first, or share the link with friends!"],["لون الحيطة","Wall colour"],["لون النور","Light colour"],["الصوت","Sound"],["الزينة","Decoration"],["الأساسي","Classic"],["طوبي","Brick"],["مريمية","Sage"],["موف","Mauve"],["نور دهبي","Gold light"],["أحمر","Red"],["تركواز","Turquoise"],["أبيض","White"],["زينة ورق","Paper bunting"],["فرع نور","String lights"],["زير وقلل","Clay jars"],["من غير زينة","None"],["ابتهال (قريباً)","Ibtihal (soon)"],["أناشيد (قريباً)","Anasheed (soon)"],["تلاوة هادئة (قريباً)","Quran recitation (soon)"],["بدون صوت","No sound"],["اتحفظ ✓","Saved ✓"],["اختار نوع الهدية:","Choose the gift:"],["شكل الفانوس:","Lantern shape:"],["صاج ملوّن","Painted tin"],["خشب أرابيسك","Arabesque wood"],["هلال","Crescent"],["صاج قديم بشمعة","Old tin with candle"],["لون الإضاءة:","Light colour:"],["ذهبي دافئ","Warm gold"],["أخضر زمردي","Emerald"],["أزرق نيلي","Indigo"],["أحمر خيامية","Khayamiya red"],["مشروب على السفرة:","Drink:"],["كوكتيل مصري","Egyptian cocktail"],["عصير كوكتيل مصري","Egyptian cocktail"],["سوبيا","Sobia"],["قمر الدين","Qamar al-din"],["تمر هندي","Tamarind"],["كركديه","Hibiscus"],["عرقسوس","Liquorice"],["طبق حلو:","Dish:"],["كنافة","Kunafa"],["قطايف","Qatayef"],["محشي","Mahshi"],["بط","Duck"],["رقاق باللحمة","Meat roqaq"],["بسبوسة","Basbousa"],["بقلاوة","Baklava"],["خشاف وبلح","Khoshaf and dates"],["اسمك","Your name"],["اكتب دعوتك أو تهنئتك الرمضانية...","Write your Ramadan greeting..."],["علّق الهدية دلوقتي","Send the gift"],["تم تعليق فانوسك بنجاح","Your gift is up"],["إغلاق","Close"],["مشاركة","Share"],["نسخ الرابط","Copy link"],["حفظ الصورة","Save picture"],["الرابط اتنسخ","Link copied"],["بلكونتك","Your place"],["احفظ الاسم","Save name"],["احفظها في واتسابك","Save to my WhatsApp"],["خروج من الجهاز","Log out of this device"],["حذف البلكونة وكل الفوانيس","Delete place and all gifts"],["اضغط تاني للتأكيد، مفيش رجوع","Tap again to confirm, no undo"],["أماكنك","Your places"],["ابعتها واتساب","Send on WhatsApp"],["ادخل لبلكونتك","Log in"],["الصق رابط مكانك هنا","Paste your link here"],["كلمة السر أو الرمز الاحتياطي (FNS-...)","Password or backup code (FNS-...)"],["دخول","Log in"],["إزاي فانوسك شغال؟","How does Fanousak work?"],["١. افتح بلكونتك:","1. Open your balcony:"],["باسمك فقط من غير إيميل أو تسجيل معقّد.","Just your name, no email or sign-up."],["٢. علّقلي فانوس:","2. Hang a lantern:"],["صحابك يختاروا فانوس للبلكونة او مشروب وطبق مصري اصيل تفطر بيهم على سفرة الفطار، ويكتبوا رسالة او دعوة.","Friends pick a lantern for your balcony, or an Egyptian drink and dish for your table, and write a message."],["٣. لحظة المدفع:","3. The cannon moment:"],["السيرفر بيخفي الرسائل تلقائياً لحد مغرب أول يوم رمضان بتوقيت القاهرة.","The server hides messages until Maghrib of 1 Ramadan, Cairo time."],["بلاغ","Report"],["حذف","Delete"],["الرمز الاحتياطي (يظهر مرة واحدة)","Backup code (shown once)"],["احتفظ بالرمز الاحتياطي أو ابعته لنفسك على واتساب عشان تقدر تدخل من أي موبايل:","Keep this code or send it to yourself so you can log in from any phone:"],["احفظ الرابط السري في واتسابي","Save the private link to my WhatsApp"],["ادخل بلكونتي دلوقتي ←","Go to my place →"],["مبروك! بلكونتك جاهزة","Your place is ready"],["اكتب اسمك الأول","Write your name first"]]);
+    const bare = s => EMOJI.reduce((a, e) => a.split(e).join(''), s).trim();
+    function english() {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
+      while ((t = walk.nextNode())) {
+        if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(t.parentElement.tagName)) continue;
+        const k = bare(t.nodeValue); if (!k) continue;
+        let v = EN.get(k);
+        if (!v && k.includes('لما يوصلك')) v = 'Get 3 gifts and the Iftar cannon appears in your place';
+        if (!v && k.includes('مدفع الإفطار ظهر')) v = 'The Iftar cannon is in your place';
+        if (v) t.nodeValue = v;
+      }
+      document.querySelectorAll('[placeholder]').forEach(e => { const v = EN.get(bare(e.placeholder)); if (v) e.placeholder = v; });
+    }
     function iconize() {
       document.querySelectorAll('button, a, h1, h2, h3, #goalText, #cdStatus, header div').forEach(el => {
         if (el.closest('header') && el.matches('div, h1, a')) return;
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t, had = '';
         while ((t = walk.nextNode())) { let s = t.nodeValue; EMOJI.forEach(e => { if (s.includes(e)) { had += e; s = s.split(e).join(''); } }); if (s !== t.nodeValue) t.nodeValue = s; }
-        if (LABELS[el.id] && !el.textContent.includes(LABELS[el.id])) el.append(LABELS[el.id]);
+        if (LABELS[el.id] && !el.dataset.labelled) { el.dataset.labelled = '1'; el.append(LABELS[el.id]); }
         if (el.querySelector('svg.ic')) return;
         const text = el.textContent, hit = WORDS.find(w => text.includes(w[0]));
         const name = hit ? hit[1] : had.includes('×') ? 'close' : had.includes('🏮') ? 'lantern' : el.matches('h1, h2, h3') && text.trim() ? 'spark' : '';
         if (name) el.insertAdjacentHTML('afterbegin', icon(name));
       });
+      setPath('themeToggleBtn', document.documentElement.getAttribute('data-theme') === 'light' ? 'sunny' : 'moon');
+      if (!audioBtn.querySelector('svg.ic')) audioBtn.insertAdjacentHTML('afterbegin', icon('mute'));
+      setPath('audioToggleBtn', state.audioOn ? 'sound' : 'mute');
+      if (lang === 'en') english();
     }
     // header: only "news" and "menu"
-    const tools = document.getElementById('audioToggleBtn').parentElement;
+    const audioBtn = document.getElementById('audioToggleBtn'), tools = audioBtn.parentElement;
     const panel = document.createElement('div'); panel.id = 'menuPanel'; panel.hidden = true;
-    ['openLoginBtn', 'openHelpBtn', 'themeToggleBtn', 'audioToggleBtn'].forEach(id => panel.append(document.getElementById(id)));
-    tools.innerHTML = '<button type="button" class="hbtn" id="newsBtn">الجديد<span class="dot" id="newsDot"></span></button><button type="button" class="hbtn" id="menuBtn" aria-expanded="false">القائمة</button>';
+    ['openLoginBtn', 'openHelpBtn', 'themeToggleBtn'].forEach(id => panel.append(document.getElementById(id)));
+    tools.innerHTML = '<button type="button" class="hbtn" id="newsBtn">الجديد<span class="dot" id="newsDot"></span></button><button type="button" class="hbtn" id="menuBtn" aria-expanded="false">القائمة</button><button type="button" class="hbtn" id="langBtn"></button>';
+    audioBtn.className = 'hbtn'; audioBtn.setAttribute('aria-label', 'الصوت'); tools.append(audioBtn);
     document.querySelector('header').append(panel);
     const showMenu = open => { panel.hidden = !open; document.getElementById('menuBtn').setAttribute('aria-expanded', String(open)); };
     on('menuBtn', () => showMenu(panel.hidden));
     document.addEventListener('click', e => { if (!e.target.closest('#menuBtn')) showMenu(false); });
-    const NEWS = '2.9';
+    const NEWS = '3.0';
     try { document.getElementById('newsDot').hidden = localStorage.getItem('fanousak_news') === NEWS; } catch {}
-    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    on('newsBtn', () => { openSheet('<h3>الجديد</h3><p>☆ زرار لغة إنجليزي، وزرار صوت فوق، وكارت مشاركة جديد.</p><p>☆ المسحراتي باسمك، ولحظة المدفع، وأكلات وتهاني جديدة.</p><p>☆ رمضان مصري أكتر: سفرة بالمحشي والملوخية والرقاق، وعرقسوس، وخيامية وحبال نور.</p><p>☆ ثيمين منفصلين: بلكونة الفوانيس وسفرة الإفطار، بمعاينة قبل الاختيار.</p><p>☆ مجسمات 3D بتفاصيل أكتر للفوانيس والأكل والمشروبات.</p><p>☆ الاختيار بيظهر قدامك فوراً وبيتحفظ لوحده.</p>'); document.getElementById('newsDot').hidden = true; try { localStorage.setItem('fanousak_news', NEWS); } catch {} });
+    document.getElementById('langBtn').textContent = lang === 'en' ? 'عربي' : 'English';
+    on('langBtn', () => { try { localStorage.setItem('fanousak_lang', lang === 'en' ? 'ar' : 'en'); } catch {} location.reload(); });
+    themeBtn.addEventListener('click', iconize);
     iconize();
     new MutationObserver(iconize).observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -1195,6 +1234,10 @@ export function renderHtml(meta) {
       if (left > 0 && ms <= 0) boom();
       left = ms;
     }, 1000);
+
+    const patience = document.createElement('p'); patience.className = 'patience'; patience.textContent = 'الصبر على الفرحة حلو.. زي انتظار أذان المغرب في أول يوم صيام.';
+    document.getElementById('cdStatus').parentElement.append(patience);
+    setInterval(() => { patience.hidden = !!state.isUnlocked; }, 1000);
 
     // Visual preview, home page only: /?preview=1 (sample data, nothing is saved)
     function showPreview(open) {
