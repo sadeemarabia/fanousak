@@ -240,7 +240,7 @@ export default {
           const unlock = getUnlockInfo(env);
           const { results } = await env.DB
             .prepare(
-              `SELECT id, mode, lantern_shape, lantern_glow, drink, dish, sender_name, message, created_at
+              `SELECT id, mode, lantern_shape, lantern_glow, drink, dish, visitor_id, sender_name, message, created_at
                FROM gifts
                WHERE balcony_id = ? AND is_deleted = 0
                ORDER BY created_at DESC
@@ -249,8 +249,13 @@ export default {
             .bind(balcony.id)
             .all();
 
+          const me = url.searchParams.get("v") || "";
+          if (!isOwner && url.searchParams.get("visit") === "1") {
+            await env.DB.prepare("UPDATE balconies SET views = views + 1 WHERE id = ?").bind(balcony.id).run();
+          }
           const gifts = (results || []).map((g) => ({
             id: g.id,
+            mine: !!me && g.visitor_id === me,
             mode: g.mode,
             lanternShape: g.lantern_shape,
             lanternGlow: g.lantern_glow,
@@ -268,6 +273,7 @@ export default {
             ownerName: balcony.owner_name,
             scenePref: balcony.scene_pref,
             design: balcony.design,
+            views: isOwner ? balcony.views : undefined,
             hasPassword: !!balcony.password_hash,
             isOwner,
             giftsCount: gifts.length,
@@ -327,14 +333,15 @@ export default {
         // DELETE /api/balconies/:slug/gifts/:giftId
         const delMatch = sub.match(/^\/gifts\/(\d+)$/);
         if (delMatch && method === "DELETE") {
-          if (!isOwner) {
-            return json({ error: "صاحب البلكونة فقط يقدر يحذف الرسائل." }, 403);
-          }
-          const giftId = Number(delMatch[1]);
-          await env.DB
-            .prepare("UPDATE gifts SET is_deleted = 1 WHERE id = ? AND balcony_id = ?")
-            .bind(giftId, balcony.id)
+          const me = url.searchParams.get("v") || "";
+          // the owner removes any gift; a sender removes only their own and may send again
+          const done = await env.DB
+            .prepare("UPDATE gifts SET is_deleted = 1, visitor_id = NULL WHERE id = ? AND balcony_id = ? AND (? = 1 OR visitor_id = ?)")
+            .bind(Number(delMatch[1]), balcony.id, isOwner ? 1 : 0, me || "-")
             .run();
+          if (!done.meta.changes) {
+            return json({ error: "تقدر تحذف رسالتك إنت بس." }, 403);
+          }
           return json({ ok: true });
         }
 
