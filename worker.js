@@ -126,7 +126,7 @@ const ALLOWED_DRINKS = [
   "كركديه",
   "عرقسوس",
 ];
-const ALLOWED_DISHES = ["كنافة", "قطايف", "خشاف وبلح سيوي", "محشي", "بط", "رقاق باللحمة", "بسبوسة", "بقلاوة", "بلح سيوي", "بلح زغلول", "رطب سماني", "بلح أمهات", "بلح برتمودا", "تمر مجدول"];
+const ALLOWED_DISHES = ["كنافة", "قطايف", "خشاف وبلح سيوي", "محشي", "بط", "رقاق باللحمة", "بسبوسة", "بقلاوة", "أم علي", "بلح الشام", "لقمة القاضي", "مهلبية", "غريبة", "بلح سيوي", "بلح زغلول", "رطب سماني", "بلح أمهات", "بلح برتمودا", "تمر مجدول"];
 
 export default {
   async fetch(request, env) {
@@ -284,7 +284,15 @@ export default {
           }
 
           const body = await readJsonBody(request);
-          const mode = cleanChoice(body?.mode, ALLOWED_MODES, "both");
+          const mode = balcony.scene_pref === "iftar" ? "iftar" : "lantern";
+          const visitorId = String(body?.visitorId || "");
+          if (!/^[a-z0-9-]{8,40}$/.test(visitorId)) {
+            return json({ error: "حدّث الصفحة وجرّب تاني." }, 400);
+          }
+          const sent = await env.DB.prepare("SELECT id FROM gifts WHERE balcony_id = ? AND visitor_id = ?").bind(balcony.id, visitorId).first();
+          if (sent) {
+            return json({ error: "إنت بعت هديتك هنا قبل كده، هدية واحدة لكل زائر." }, 409);
+          }
           const lanternShape =
             mode === "iftar" ? "" : cleanChoice(body?.lanternShape, ALLOWED_SHAPES, ALLOWED_SHAPES[0]);
           const lanternGlow =
@@ -307,10 +315,10 @@ export default {
           const res = await env.DB
             .prepare(
               `INSERT INTO gifts
-               (balcony_id, mode, lantern_shape, lantern_glow, drink, dish, sender_name, message, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+               (balcony_id, mode, lantern_shape, lantern_glow, drink, dish, sender_name, message, created_at, visitor_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
-            .bind(balcony.id, mode, lanternShape, lanternGlow, drink, dish, senderName, message, now)
+            .bind(balcony.id, mode, lanternShape, lanternGlow, drink, dish, senderName, message, now, visitorId)
             .run();
 
           return json({ ok: true, id: res.meta?.last_row_id }, 201);
@@ -355,7 +363,7 @@ export default {
             ? String(body.ownerName).trim().slice(0, 32)
             : balcony.owner_name;
           const scenePref = cleanChoice(body?.scenePref, ["balcony", "iftar"], balcony.scene_pref);
-          if (/^[0-3],[0-3],[0-3](,[0-3])?$/.test(String(body?.design))) {
+          if (/^[0-3],[0-3],[0-3](,[0-3](,[0-9]{1,2})?)?$/.test(String(body?.design))) {
             await env.DB.prepare("UPDATE balconies SET design = ? WHERE id = ?").bind(String(body.design), balcony.id).run();
           }
           await env.DB
